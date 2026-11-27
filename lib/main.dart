@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ideas.dart';
+import 'splash.dart';
 
 void main() => runApp(const SparkApp());
 
@@ -20,7 +21,42 @@ class SparkApp extends StatelessWidget {
       theme: ThemeData(colorSchemeSeed: seed, useMaterial3: true),
       darkTheme: ThemeData(
           colorSchemeSeed: seed, brightness: Brightness.dark, useMaterial3: true),
-      home: const HomePage(),
+      home: const Root(),
+    );
+  }
+}
+
+/// Shows the app with the start-up animation on top until it finishes.
+class Root extends StatefulWidget {
+  const Root({super.key});
+  @override
+  State<Root> createState() => _RootState();
+}
+
+class _RootState extends State<Root> {
+  bool? _showSplash; // null until the setting is loaded
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (mounted) setState(() => _showSplash = p.getBool('splash') ?? true);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        const HomePage(),
+        if (_showSplash != false)
+          Positioned.fill(
+            child: SplashOverlay(
+              play: _showSplash == true,
+              onDone: () => setState(() => _showSplash = false),
+            ),
+          ),
+      ],
     );
   }
 }
@@ -362,7 +398,9 @@ class _HomePageState extends State<HomePage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Spark'),
-        content: Text(
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(
           'Random ideas in three kinds:\n\n'
           '• Hooks: open-loop lines that start a story or post and hold attention until you pay it off. Always pay it off.\n'
           '• Grow: small actions across the six areas of life.\n'
@@ -370,6 +408,19 @@ class _HomePageState extends State<HomePage> {
           'Ideas never repeat until you have seen the whole set.\n\n'
           'Everything stays on this device. No account, no tracking.\n\n'
           '${allIdeas.length} ideas in total.',
+        ),
+            StatefulBuilder(
+              builder: (ctx, setD) => SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Start-up animation'),
+                value: _prefs?.getBool('splash') ?? true,
+                onChanged: (v) {
+                  _prefs?.setBool('splash', v);
+                  setD(() {});
+                },
+              ),
+            ),
+          ]),
         ),
         actions: [
           TextButton(

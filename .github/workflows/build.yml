@@ -41,6 +41,12 @@ jobs:
           sed -i 's/android:label="[^"]*"/android:label="Spark"/' android/app/src/main/AndroidManifest.xml
           sed -i 's/"name": "[^"]*"/"name": "Spark"/; s/"short_name": "[^"]*"/"short_name": "Spark"/' web/manifest.json
           sed -i 's#<title>.*</title>#<title>Spark</title>#' web/index.html
+          # Dark launch background so the start-up animation follows without a white flash.
+          for f in android/app/src/main/res/drawable*/launch_background.xml; do
+            sed -i 's#<item android:drawable="[^"]*" */>#<item><shape><solid android:color="\#FF10131F"/></shape></item>#' "$f"
+          done
+          grep -q 'background:#10131F' web/index.html || sed -i 's#</head>#<style>html,body{background:\#10131F;}</style></head>#' web/index.html
+          sed -i 's/"background_color": "[^"]*"/"background_color": "#10131F"/' web/manifest.json
 
       - run: flutter pub get
 
