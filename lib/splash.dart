@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 
 /// Start-up animation (under 2 seconds in total):
 /// a brain draws itself in (knowledge), sparks burst out of it,
-/// and the sparks fly together to form a beating heart (love).
+/// the sparks trace a faint heart (love), and the heart becomes one big spark.
 class SplashOverlay extends StatefulWidget {
   final bool play;
   final VoidCallback onDone;
@@ -82,7 +82,7 @@ double _easeInOut(double x) =>
 
 const _brainColor = Color(0xFF7FD8FF); // cool light blue: knowledge
 const _sparkColor = Color(0xFFFFC94D); // warm gold: ideas
-const _heartColor = Color(0xFFFF4D6D); // warm red: love
+const _heartColor = Color(0xFFFFE3A8); // soft warm light: love
 
 class _Spark {
   final Offset start; // inside the brain
@@ -218,7 +218,7 @@ class _SplashPainter extends CustomPainter {
         final pos = _sparkPos(sp, b, h);
         final prev = _sparkPos(sp, _easeOut(_seg(t - 0.03, 0.3 + sp.delay, 0.52 + sp.delay)),
             _easeInOut(_seg(t - 0.03, 0.52 + sp.delay, 0.78)));
-        final color = Color.lerp(_sparkColor, _heartColor, h)!;
+        const color = _sparkColor;
         final a = sparkFade * (b > 0 ? 1.0 : 0.0);
         canvas.drawLine(
             prev,
@@ -233,30 +233,46 @@ class _SplashPainter extends CustomPainter {
       }
     }
 
-    // 3. Heart outline appears where the sparks land, fills in, and beats once.
+    // 3. A faint line-drawn heart appears where the sparks land (0.72 - 0.84),
+    //    then pulls into the centre (0.84 - 0.92) and becomes one big spark (0.88 - 1.0).
     final outline = _seg(t, 0.72, 0.84);
-    if (outline > 0) {
-      final fill = _easeOut(_seg(t, 0.8, 0.92));
-      final beat = _seg(t, 0.86, 1.0);
-      final scale = 1 + 0.12 * sin(beat * pi);
+    final pull = _easeInOut(_seg(t, 0.84, 0.92));
+    if (outline > 0 && pull < 1) {
       canvas.save();
-      canvas.scale(scale);
+      canvas.scale(1 - 0.9 * pull);
       canvas.drawPath(
           _heart,
           Paint()
             ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.07
+            ..strokeWidth = 0.008
             ..strokeJoin = StrokeJoin.round
-            ..color = _heartColor.withValues(alpha: 0.2 * fill));
-      canvas.drawPath(_heart, Paint()..color = _heartColor.withValues(alpha: fill));
-      canvas.drawPath(
-          _heart,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 0.014
-            ..strokeJoin = StrokeJoin.round
-            ..color = Color.lerp(_sparkColor, _heartColor, fill)!.withValues(alpha: outline));
+            ..color = _heartColor.withValues(alpha: 0.45 * outline * (1 - pull)));
       canvas.restore();
+    }
+
+    final burst = _seg(t, 0.86, 1.0);
+    if (burst > 0) {
+      // Grows quickly, peaks, then softens as the app fades in.
+      final grow = _easeOut(_seg(burst, 0, 0.45));
+      final fade = 1 - _seg(burst, 0.55, 1.0) * 0.6;
+      final r = 0.32 * grow;
+      for (final layer in [(2.2, 0.06), (1.4, 0.12), (0.8, 0.25)]) {
+        canvas.drawCircle(Offset.zero, r * layer.$1,
+            Paint()..color = _sparkColor.withValues(alpha: layer.$2 * fade));
+      }
+      canvas.drawCircle(Offset.zero, r * 0.25,
+          Paint()..color = Colors.white.withValues(alpha: 0.95 * fade));
+      // Star rays: four long, four short, slowly turning.
+      final ray = Paint()
+        ..strokeCap = StrokeCap.round
+        ..color = Colors.white.withValues(alpha: 0.85 * fade);
+      for (var i = 0; i < 8; i++) {
+        final ang = i * pi / 4 + burst * 0.4;
+        final len = r * (i.isEven ? 1.7 : 0.9);
+        ray.strokeWidth = i.isEven ? 0.012 : 0.008;
+        canvas.drawLine(Offset(cos(ang), sin(ang)) * r * 0.2,
+            Offset(cos(ang), sin(ang)) * len, ray);
+      }
     }
   }
 
