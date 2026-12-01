@@ -289,12 +289,17 @@ class _ProgramPageState extends State<ProgramPage> {
               FilledButton.tonalIcon(
                 style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52)),
-                onPressed: () =>
-                    openQuiz(context, set, onDone: () => setState(() {})),
-                icon: const Icon(Icons.quiz_outlined),
+                onPressed: takenToday(_p, set.id)
+                    ? null
+                    : () => openQuiz(context, set, onDone: () => setState(() {})),
+                icon: Icon(takenToday(_p, set.id)
+                    ? Icons.lock_clock
+                    : Icons.quiz_outlined),
                 label: Text(quizHistory(_p, set.id).isEmpty
                     ? 'Test yourself: ${set.questions.length} questions'
-                    : 'Retake quiz (last ${quizHistory(_p, set.id).last.score}/${set.questions.length})'),
+                    : takenToday(_p, set.id)
+                        ? 'Quiz done today (${quizHistory(_p, set.id).last.score}/${set.questions.length}) · retake tomorrow'
+                        : 'Retake quiz (last ${quizHistory(_p, set.id).last.score}/${set.questions.length})'),
               ),
             ],
           ],
@@ -306,7 +311,7 @@ class _ProgramPageState extends State<ProgramPage> {
   Widget _quizzes() {
     final scheme = Theme.of(context).colorScheme;
     return _page([
-      _para('Four answers per question; the wrong ones are usually the opposite of the right one. Questions and answers shuffle on every retake, and every score is saved so you can compare.'),
+      _para('Four answers per question; the wrong ones are usually the opposite of the right one. Each quiz can be taken once a day. Questions and answers shuffle every time, and every score is saved so you can compare.'),
       for (final q in quizSets)
         Builder(builder: (ctx) {
           final hist = quizHistory(_p, q.id);
@@ -345,9 +350,14 @@ class _ProgramPageState extends State<ProgramPage> {
                   ),
                 ),
                 FilledButton(
-                  onPressed: () =>
-                      openQuiz(context, q, onDone: () => setState(() {})),
-                  child: Text(hist.isEmpty ? 'Start' : 'Retake'),
+                  onPressed: takenToday(_p, q.id)
+                      ? null
+                      : () => openQuiz(context, q, onDone: () => setState(() {})),
+                  child: Text(hist.isEmpty
+                      ? 'Start'
+                      : takenToday(_p, q.id)
+                          ? 'Tomorrow'
+                          : 'Retake'),
                 ),
               ],
             ),

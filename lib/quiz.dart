@@ -37,6 +37,14 @@ String fmtDate(DateTime d) {
   return '${m[d.month - 1]} ${d.day}, $h:$min ${d.hour < 12 ? 'am' : 'pm'}';
 }
 
+/// True if this quiz was already taken today (one attempt per day).
+bool takenToday(SharedPreferences? p, String id) {
+  final h = quizHistory(p, id);
+  if (h.isEmpty) return false;
+  final a = h.last.when, n = DateTime.now();
+  return a.year == n.year && a.month == n.month && a.day == n.day;
+}
+
 String pctOf(int s, int t) => t == 0 ? '0%' : '${(s / t * 100).round()}%';
 
 /// Newest-first list of attempts, each with its change from the one before.
@@ -305,9 +313,9 @@ class _QuizPageState extends State<QuizPage> {
         const SizedBox(height: 32),
         FilledButton.icon(
           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-          onPressed: () => setState(_start),
-          icon: const Icon(Icons.replay),
-          label: const Text('Retake (new order)'),
+          onPressed: null,
+          icon: const Icon(Icons.lock_clock),
+          label: const Text('Retake opens tomorrow'),
         ),
         const SizedBox(height: 8),
         OutlinedButton(
