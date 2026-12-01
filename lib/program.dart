@@ -292,7 +292,9 @@ class _ProgramPageState extends State<ProgramPage> {
                 onPressed: () =>
                     openQuiz(context, set, onDone: () => setState(() {})),
                 icon: const Icon(Icons.quiz_outlined),
-                label: Text('Test yourself: ${set.questions.length} questions'),
+                label: Text(quizHistory(_p, set.id).isEmpty
+                    ? 'Test yourself: ${set.questions.length} questions'
+                    : 'Retake quiz (last ${quizHistory(_p, set.id).last.score}/${set.questions.length})'),
               ),
             ],
           ],
@@ -304,38 +306,66 @@ class _ProgramPageState extends State<ProgramPage> {
   Widget _quizzes() {
     final scheme = Theme.of(context).colorScheme;
     return _page([
-      _para('Four answers per question; the wrong ones are usually the opposite of the right one. Answers and question order shuffle every time.'),
+      _para('Four answers per question; the wrong ones are usually the opposite of the right one. Questions and answers shuffle on every retake, and every score is saved so you can compare.'),
       for (final q in quizSets)
-        _card([
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(q.title,
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 2),
-                    Text(
-                      (_p?.getInt(quizBestKey(q.id))) == null
-                          ? '${q.questions.length} questions · not taken yet'
-                          : '${q.questions.length} questions · best ${_p!.getInt(quizBestKey(q.id))}/${q.questions.length}',
-                      style: TextStyle(color: scheme.onSurfaceVariant),
-                    ),
-                  ],
+        Builder(builder: (ctx) {
+          final hist = quizHistory(_p, q.id);
+          final n = q.questions.length;
+          String line;
+          Color? lineColor = scheme.onSurfaceVariant;
+          if (hist.isEmpty) {
+            line = '$n questions · not taken yet';
+          } else {
+            final last = hist.last;
+            final best = _p?.getInt(quizBestKey(q.id)) ?? last.score;
+            line = 'Last ${last.score}/$n · best $best/$n · ${hist.length} attempt${hist.length == 1 ? '' : 's'}';
+            if (hist.length > 1) {
+              final prev = hist[hist.length - 2];
+              final d = (last.score / last.total * 100).round() -
+                  (prev.score / prev.total * 100).round();
+              if (d != 0) {
+                line += d > 0 ? ' · up $d' : ' · down ${-d}';
+                lineColor = d > 0 ? scheme.primary : scheme.error;
+              }
+            }
+          }
+          return _card([
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(q.title,
+                          style: const TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.w700)),
+                      const SizedBox(height: 2),
+                      Text(line, style: TextStyle(color: lineColor)),
+                    ],
+                  ),
+                ),
+                FilledButton(
+                  onPressed: () =>
+                      openQuiz(context, q, onDone: () => setState(() {})),
+                  child: Text(hist.isEmpty ? 'Start' : 'Retake'),
+                ),
+              ],
+            ),
+            if (hist.isNotEmpty)
+              Theme(
+                data: Theme.of(ctx).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: EdgeInsets.zero,
+                  title: const Text('Score history', style: TextStyle(fontSize: 15)),
+                  children: [attemptList(ctx, hist)],
                 ),
               ),
-              FilledButton(
-                onPressed: () =>
-                    openQuiz(context, q, onDone: () => setState(() {})),
-                child: const Text('Start'),
-              ),
-            ],
-          ),
-        ]),
+          ]);
+        }),
     ]);
   }
+
 
   // ---------- tabs ----------
 
