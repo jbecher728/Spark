@@ -1,0 +1,612 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'ideas.dart';
+import 'program_content.dart';
+
+/// Shows a random Spark idea from [where] in a bottom sheet, with Copy and Another.
+void showSparkSheet(BuildContext context, String title, bool Function(Idea) where) {
+  final pool = allIdeas.where(where).toList();
+  if (pool.isEmpty) return;
+  final rng = Random();
+  var idea = pool[rng.nextInt(pool.length)];
+  var copied = false;
+  showModalBottomSheet(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setSheet) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title,
+                  style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                      color: Theme.of(ctx).colorScheme.primary,
+                      fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Text(idea.text,
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(height: 1.35)),
+              if (idea.kind == IdeaKind.hook) ...[
+                const SizedBox(height: 12),
+                Text(hookGuardrail, style: Theme.of(ctx).textTheme.bodySmall),
+              ],
+              const SizedBox(height: 20),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48)),
+                      onPressed: () {
+                        Clipboard.setData(ClipboardData(text: idea.text));
+                        setSheet(() => copied = true);
+                      },
+                      icon: Icon(copied ? Icons.check : Icons.copy),
+                      label: Text(copied ? 'Copied' : 'Copy'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48)),
+                      onPressed: () {
+                        var n = idea;
+                        if (pool.length > 1) {
+                          while (n.id == idea.id) {
+                            n = pool[rng.nextInt(pool.length)];
+                          }
+                        }
+                        setSheet(() {
+                          idea = n;
+                          copied = false;
+                        });
+                      },
+                      icon: const Icon(Icons.shuffle),
+                      label: const Text('Another'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class ProgramPage extends StatefulWidget {
+  const ProgramPage({super.key});
+  @override
+  State<ProgramPage> createState() => _ProgramPageState();
+}
+
+class _ProgramPageState extends State<ProgramPage> {
+  SharedPreferences? _p;
+  int _week = 1;
+
+  static const _tabs = [
+    'Start',
+    'Foundations',
+    'Social',
+    'Visibility',
+    'Invitations',
+    '12 weeks',
+    'Scorecard',
+    'Videos',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      if (!mounted) return;
+      setState(() {
+        _p = p;
+        _week = p.getInt('prog_wk') ?? 1;
+      });
+    });
+  }
+
+  // ---------- storage helpers ----------
+
+  Set<String> _set(String key) => (_p?.getStringList(key) ?? []).toSet();
+
+  void _toggle(String key, String id, bool on) {
+    final s = _set(key);
+    on ? s.add(id) : s.remove(id);
+    _p?.setStringList(key, s.toList());
+    setState(() {});
+  }
+
+  String get _today {
+    final d = DateTime.now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+
+  Map<String, String> _score(int week) {
+    final raw = _p?.getString('prog_score_$week');
+    if (raw == null) return {};
+    try {
+      return Map<String, String>.from(jsonDecode(raw) as Map);
+    } catch (_) {
+      return {};
+    }
+  }
+
+  void _saveScore(int week, String field, String value) {
+    final m = _score(week);
+    if (value.isEmpty) {
+      m.remove(field);
+    } else {
+      m[field] = value;
+    }
+    _p?.setString('prog_score_$week', jsonEncode(m));
+  }
+
+  // ---------- roadmap progress ----------
+
+  List<(String, RoadStep, int)> get _allSteps => [
+        for (var pi = 0; pi < phases.length; pi++)
+          for (var si = 0; si < phases[pi].steps.length; si++)
+            ('${pi}_$si', phases[pi].steps[si], pi),
+      ];
+
+  // ---------- small building blocks ----------
+
+  Widget _heading(String text) => Padding(
+        padding: const EdgeInsets.only(top: 20, bottom: 8),
+        child: Text(text,
+            style: Theme.of(context)
+                .textTheme
+                .titleMedium
+                ?.copyWith(fontWeight: FontWeight.w700)),
+      );
+
+  Widget _para(String text) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(text, style: const TextStyle(fontSize: 16, height: 1.45)),
+      );
+
+  Widget _list(List<String> items, {bool numbered = false}) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < items.length; i++)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 24,
+                    child: Text(numbered ? '${i + 1}.' : '•',
+                        style: const TextStyle(fontSize: 16)),
+                  ),
+                  Expanded(
+                    child: Text(items[i],
+                        style: const TextStyle(fontSize: 16, height: 1.45)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+
+  Widget _why(Why w) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      margin: const EdgeInsets.only(top: 8, bottom: 4),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        border: Border(left: BorderSide(color: scheme.primary, width: 3)),
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(12)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(w.title,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          for (final l in w.lines)
+            Padding(
+              padding: const EdgeInsets.only(top: 6, bottom: 4),
+              child: Text(l, style: const TextStyle(fontSize: 15, height: 1.45)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _card(List<Widget> children) => Card(
+        elevation: 0,
+        margin: const EdgeInsets.symmetric(vertical: 6),
+        color: Theme.of(context).colorScheme.surfaceContainerLow,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        ),
+      );
+
+  Widget _check(String key, String id, String text, {String? sub}) {
+    final on = _set(key).contains(id);
+    final muted = Theme.of(context).colorScheme.onSurfaceVariant;
+    return CheckboxListTile(
+      contentPadding: EdgeInsets.zero,
+      controlAffinity: ListTileControlAffinity.leading,
+      value: on,
+      onChanged: (v) => _toggle(key, id, v ?? false),
+      title: Text(text,
+          style: TextStyle(
+              decoration: on ? TextDecoration.lineThrough : null,
+              color: on ? muted : null)),
+      subtitle: sub == null ? null : Text(sub),
+    );
+  }
+
+  Widget _spark(String label, String title, bool Function(Idea) where) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              alignment: Alignment.centerLeft),
+          onPressed: () => showSparkSheet(context, title, where),
+          icon: const Icon(Icons.bolt),
+          label: Text(label),
+        ),
+      );
+
+  Widget _page(List<Widget> children) => Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+            children: children,
+          ),
+        ),
+      );
+
+  // ---------- tabs ----------
+
+  Widget _start(BuildContext tabCtx) {
+    final steps = _allSteps;
+    final done = _set('prog_road');
+    final count = steps.where((s) => done.contains(s.$1)).length;
+    final next = steps.where((s) => !done.contains(s.$1)).firstOrNull;
+    final scheme = Theme.of(context).colorScheme;
+    return _page([
+      _card([
+        Row(
+          children: [
+            SizedBox(
+              width: 120,
+              height: 120,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  CircularProgressIndicator(
+                    value: steps.isEmpty ? 0 : count / steps.length,
+                    strokeWidth: 10,
+                    backgroundColor: scheme.surfaceContainerHighest,
+                  ),
+                  Center(
+                    child: Text('$count\nof ${steps.length}',
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.w700)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    next == null
+                        ? 'All 12 weeks done'
+                        : '${phases[next.$3].name} · Week ${next.$2.week}',
+                    style: TextStyle(
+                        color: scheme.primary, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    next == null
+                        ? 'Run your review and set the next 12 weeks.'
+                        : next.$2.text,
+                    style: const TextStyle(
+                        fontSize: 17, fontWeight: FontWeight.w600, height: 1.3),
+                  ),
+                  const SizedBox(height: 10),
+                  FilledButton(
+                    onPressed: () => DefaultTabController.of(tabCtx).animateTo(5),
+                    child: const Text('Open the 12 weeks'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ]),
+      _para(programIntro),
+      _heading('How it works'),
+      _list([for (final e in programEngines) '${e[0]}: ${e[1]}'], numbered: true),
+      _why(const Why('One rule', [programRule])),
+      const SizedBox(height: 8),
+      _spark('Spark something for today', 'Something for today',
+          (i) => i.kind == IdeaKind.grow),
+    ]);
+  }
+
+  Widget _foundations() {
+    final key = 'prog_daily_$_today';
+    return _page([
+      _para('How you live every day is what people are drawn to. Keep it consistent and boring.'),
+      _why(foundationsWhy),
+      _heading('Standards'),
+      for (final a in foundationAreas)
+        _card([
+          Text(a[0], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const SizedBox(height: 4),
+          Text(a[1], style: const TextStyle(fontSize: 15)),
+          const SizedBox(height: 2),
+          Text(a[2],
+              style: TextStyle(
+                  fontSize: 14,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant)),
+        ]),
+      _heading('Daily non-negotiables (pick 4)'),
+      for (var i = 0; i < dailyHabits.length; i++)
+        _check(key, '$i', dailyHabits[i].text, sub: dailyHabits[i].why),
+      Text('Ticks reset each day.',
+          style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 8),
+      _spark('Spark a Physical action', 'Physical',
+          (i) => i.kind == IdeaKind.grow && i.tag == 'Physical'),
+      _spark('Spark a habit from any life area', 'Grow',
+          (i) => i.kind == IdeaKind.grow),
+    ]);
+  }
+
+  Widget _social() => _page([
+        _para('Seeing the same people every week beats meeting strangers once. Pick three regulars and keep going for 12 weeks.'),
+        _why(socialWhy),
+        _heading('Pick one from each'),
+        for (final r in regularOptions)
+          _card([
+            Text(r[0], style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text(r[1], style: const TextStyle(fontSize: 15)),
+          ]),
+        _para('A maker space, hackathon or tech meetup fits your hardware and app projects naturally.'),
+        _heading('Rules for the regulars'),
+        _list(regularRules),
+        _spark('Spark a Social action', 'Social',
+            (i) => i.kind == IdeaKind.grow && i.tag == 'Social'),
+        _spark('Spark a conversation starter', 'Conversation',
+            (i) => i.kind == IdeaKind.create && i.tag == 'Conversation'),
+        _heading('Host once a month'),
+        _para(hostingText),
+        _spark('Spark an event idea', 'Plans',
+            (i) => i.kind == IdeaKind.create && i.tag == 'Plans'),
+        _heading('Friend network'),
+        _para(friendNetworkText),
+      ]);
+
+  Widget _visibility() => _page([
+        _para('One honest profile, about 20 minutes a week. Women who reach out get to see your real life first.'),
+        _why(visibilityWhy),
+        _heading('One-time setup'),
+        for (var i = 0; i < setupSteps.length; i++)
+          _check('prog_setup', '$i', setupSteps[i]),
+        _heading('Sunday 20-minute routine'),
+        _list(sundayRoutine, numbered: true),
+        _spark('Spark a hook for a post', 'Open-loop hook',
+            (i) => i.kind == IdeaKind.hook),
+        _spark('Spark a project worth posting', 'Project',
+            (i) => i.kind == IdeaKind.create && i.tag == 'Project'),
+        _heading('What to post'),
+        for (final r in postShareAvoid)
+          _card([
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.check, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(r[0])),
+            ]),
+            const SizedBox(height: 6),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Icon(Icons.close, size: 18),
+              const SizedBox(width: 8),
+              Expanded(child: Text(r[1])),
+            ]),
+          ]),
+        _para(storyReplyText),
+      ]);
+
+  Widget _invitations() => _page([
+        _para('Nothing turns into a date until someone asks. Invite her to something specific, and accept whatever answer you get.'),
+        _why(invitationsWhy),
+        _heading('The formula'),
+        _para('Something you\'re doing + a specific time + an easy out.'),
+        for (final e in inviteExamples)
+          _card([
+            Text('"$e"', style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 15)),
+          ]),
+        _para('Group invites are a gentle first step. After one or two group hangs, ask her out one-on-one so your intent is clear.'),
+        _spark('Spark a plan to invite her to', 'Plans',
+            (i) => i.kind == IdeaKind.create && i.tag == 'Plans'),
+        _heading('Values filter'),
+        for (final v in valuesFilter)
+          _card([
+            Text(v[0], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+            const SizedBox(height: 2),
+            Text(v[1],
+                style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ]),
+        _heading('Conduct'),
+        _list(conductRules),
+      ]);
+
+  Widget _roadmap() => _page([
+        _para('Three phases: build the base, get known, then start inviting.'),
+        for (var pi = 0; pi < phases.length; pi++) ...[
+          _heading(phases[pi].name),
+          for (var si = 0; si < phases[pi].steps.length; si++)
+            _check('prog_road', '${pi}_$si',
+                'Wk ${phases[pi].steps[si].week} · ${phases[pi].steps[si].text}'),
+        ],
+      ]);
+
+  Widget _scorecard() {
+    final data = _score(_week);
+    return _page([
+      _para('Fill this in every Sunday. Track effort, not outcomes: you control showing up, not who says yes.'),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          for (var w = 1; w <= 12; w++)
+            ChoiceChip(
+              label: Text('$w'),
+              selected: _week == w,
+              onSelected: (_) {
+                _p?.setInt('prog_wk', w);
+                setState(() => _week = w);
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      for (var i = 0; i < measures.length; i++)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(measures[i].name, style: const TextStyle(fontSize: 16)),
+                    Text(measures[i].target,
+                        style: Theme.of(context).textTheme.bodySmall),
+                  ],
+                ),
+              ),
+              SizedBox(
+                width: 84,
+                child: TextFormField(
+                  key: ValueKey('w$_week-m$i'),
+                  initialValue: data['$i'] ?? '',
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  textAlign: TextAlign.right,
+                  decoration: const InputDecoration(
+                      border: OutlineInputBorder(), isDense: true),
+                  onChanged: (v) => _saveScore(_week, '$i', v),
+                ),
+              ),
+            ],
+          ),
+        ),
+      _heading('Review'),
+      _list(reviewQuestions, numbered: true),
+      const SizedBox(height: 8),
+      TextFormField(
+        key: ValueKey('w$_week-notes'),
+        initialValue: data['notes'] ?? '',
+        minLines: 3,
+        maxLines: 8,
+        decoration: const InputDecoration(
+            border: OutlineInputBorder(), hintText: 'Notes for this week'),
+        onChanged: (v) => _saveScore(_week, 'notes', v),
+      ),
+    ]);
+  }
+
+  Widget _videos() {
+    final watched = _set('prog_vids');
+    final scheme = Theme.of(context).colorScheme;
+    return _page([
+      _para('The free masterclasses from the email, matched to the week where each one helps. Watch them alongside the program, not instead of it.'),
+      for (var i = 0; i < videos.length; i++)
+        _card([
+          Text(videos[i].when,
+              style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(videos[i].title,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          Text('Hosted by ${videos[i].host}',
+              style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 6),
+          Text(videos[i].note),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: () => launchUrl(Uri.parse(videos[i].url),
+                    mode: LaunchMode.externalApplication),
+                icon: const Icon(Icons.play_circle_outline),
+                label: const Text('Watch on YouTube'),
+              ),
+              const Spacer(),
+              const Text('Watched'),
+              Checkbox(
+                value: watched.contains('$i'),
+                onChanged: (v) => _toggle('prog_vids', '$i', v ?? false),
+              ),
+            ],
+          ),
+        ]),
+      _why(const Why('About the "book a call" offer', [callNote])),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: _tabs.length,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Off-Market Life'),
+          bottom: TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: [for (final t in _tabs) Tab(text: t)],
+          ),
+        ),
+        body: _p == null
+            ? const Center(child: CircularProgressIndicator())
+            : Builder(
+                builder: (tabCtx) => TabBarView(
+                  children: [
+                    _start(tabCtx),
+                    _foundations(),
+                    _social(),
+                    _visibility(),
+                    _invitations(),
+                    _roadmap(),
+                    _scorecard(),
+                    _videos(),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}

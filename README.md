@@ -8,6 +8,10 @@ Random ideas, one tap at a time:
 
 Ideas never repeat until you've seen the whole set. Star ideas to save them. Everything stays on the device: no account, no tracking.
 
+## Off-Market tab
+
+A 12-week program for building a sober, social life worth joining: daily foundations, weekly regulars, an honest profile and low-pressure invitations. It has checklists, a weekly scorecard, matched videos, and Spark buttons that pull ideas fitting each section. Edit `lib/program_content.dart` to change it.
+
 ## Builds
 
 Every push to `main` runs GitHub Actions, which:

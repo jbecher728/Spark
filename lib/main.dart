@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ideas.dart';
+import 'program.dart';
 import 'splash.dart';
 
 void main() => runApp(const SparkApp());
@@ -48,7 +49,7 @@ class _RootState extends State<Root> {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        const HomePage(),
+        const MainNav(),
         if (_showSplash != false)
           Positioned.fill(
             child: SplashOverlay(
@@ -57,6 +58,53 @@ class _RootState extends State<Root> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Bottom navigation: random Ideas, and the Off-Market Life program.
+class MainNav extends StatefulWidget {
+  const MainNav({super.key});
+  @override
+  State<MainNav> createState() => _MainNavState();
+}
+
+class _MainNavState extends State<MainNav> {
+  int _index = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    SharedPreferences.getInstance().then((p) {
+      final i = p.getInt('nav') ?? 0;
+      if (mounted && i != _index) setState(() => _index = i);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: const [HomePage(), ProgramPage()],
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (i) {
+          setState(() => _index = i);
+          SharedPreferences.getInstance().then((p) => p.setInt('nav', i));
+        },
+        destinations: const [
+          NavigationDestination(
+              icon: Icon(Icons.bolt_outlined),
+              selectedIcon: Icon(Icons.bolt),
+              label: 'Ideas'),
+          NavigationDestination(
+              icon: Icon(Icons.flag_outlined),
+              selectedIcon: Icon(Icons.flag),
+              label: 'Off-Market'),
+        ],
+      ),
     );
   }
 }
@@ -404,7 +452,8 @@ class _HomePageState extends State<HomePage> {
           'Random ideas in three kinds:\n\n'
           '• Hooks: open-loop lines that start a story or post and hold attention until you pay it off. Always pay it off.\n'
           '• Grow: small actions across the six areas of life.\n'
-          '• Create: projects, writing, conversation starters and things to try.\n\n'
+          '• Create: projects, writing, conversation starters, things to try and plans to invite people to.\n\n'
+          'The Off-Market tab holds a 12-week program for building a social life worth joining, with Spark buttons that pull matching ideas.\n\n'
           'Ideas never repeat until you have seen the whole set.\n\n'
           'Everything stays on this device. No account, no tracking.\n\n'
           '${allIdeas.length} ideas in total.',

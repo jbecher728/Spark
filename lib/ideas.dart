@@ -19,7 +19,7 @@ const growAreas = [
   'Spiritual',
 ];
 
-const createTypes = ['Project', 'Writing', 'Conversation', 'Try'];
+const createTypes = ['Project', 'Writing', 'Conversation', 'Try', 'Plans'];
 
 const _hooks = [
   "There's one habit that quietly undoes everything else you do. I'll tell you what it is at the end.",
@@ -104,6 +104,10 @@ const _grow = {
     "Ask a friend how they're really doing, and wait for the real answer.",
     'Introduce yourself to someone new.',
     'Remember one detail someone tells you and bring it up next time.',
+    'Learn three new names today and use each one before you leave.',
+    'In your next disagreement, explain their side back to them before giving yours.',
+    'Listen for a full minute without planning your reply.',
+    'Go back to the same place at the same time this week and say hi to someone you saw last time.',
   ],
   'Occupational & financial': [
     'Write down every purchase you make today.',
@@ -175,6 +179,21 @@ const _create = {
     'Write only with pen and paper for a day.',
     'Get up early and watch the sunrise.',
     'Try a new kind of exercise for 15 minutes.',
+  ],
+  'Plans': [
+    'Invite two people from your weekly group to grab food right after.',
+    'Host a Sunday cookout and tell everyone to bring one friend.',
+    'Plan a morning hike with breakfast after, and invite a small group.',
+    'Start a monthly board-game night at your place.',
+    'Ask someone you keep seeing at your regular spot to try a new coffee place with you.',
+    'Organize a volunteer morning for a few friends, then lunch together.',
+    'Invite a few people to a free outdoor concert, market or festival this week.',
+    'Host a build night: everyone brings a small project to work on together.',
+    'Plan a cooking night where each person brings one ingredient.',
+    'Suggest a walk instead of a sit-down coffee for an easy one-on-one.',
+    'Invite a group to a trivia night and order the best non-alcoholic drinks there.',
+    'Set up a pickup game in the park and post an open invite.',
+
   ],
 };
 
