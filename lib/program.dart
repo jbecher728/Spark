@@ -8,6 +8,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'ideas.dart';
 import 'program_content.dart';
+import 'quiz.dart';
+import 'quiz_content.dart';
 
 /// Shows a random Spark idea from [where] in a bottom sheet, with Copy and Another.
 void showSparkSheet(BuildContext context, String title, bool Function(Idea) where) {
@@ -107,6 +109,7 @@ class _ProgramPageState extends State<ProgramPage> {
     '12 weeks',
     'Scorecard',
     'Videos',
+    'Quiz',
   ];
 
   @override
@@ -270,15 +273,69 @@ class _ProgramPageState extends State<ProgramPage> {
         ),
       );
 
-  Widget _page(List<Widget> children) => Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
-            children: children,
-          ),
+  Widget _page(List<Widget> children, {int? quizTab}) {
+    final set = quizTab == null
+        ? null
+        : quizSets.where((q) => q.tab == quizTab).firstOrNull;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 680),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+          children: [
+            ...children,
+            if (set != null) ...[
+              const SizedBox(height: 20),
+              FilledButton.tonalIcon(
+                style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52)),
+                onPressed: () =>
+                    openQuiz(context, set, onDone: () => setState(() {})),
+                icon: const Icon(Icons.quiz_outlined),
+                label: Text('Test yourself: ${set.questions.length} questions'),
+              ),
+            ],
+          ],
         ),
-      );
+      ),
+    );
+  }
+
+  Widget _quizzes() {
+    final scheme = Theme.of(context).colorScheme;
+    return _page([
+      _para('Four answers per question; the wrong ones are usually the opposite of the right one. Answers and question order shuffle every time.'),
+      for (final q in quizSets)
+        _card([
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(q.title,
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 2),
+                    Text(
+                      (_p?.getInt(quizBestKey(q.id))) == null
+                          ? '${q.questions.length} questions · not taken yet'
+                          : '${q.questions.length} questions · best ${_p!.getInt(quizBestKey(q.id))}/${q.questions.length}',
+                      style: TextStyle(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              FilledButton(
+                onPressed: () =>
+                    openQuiz(context, q, onDone: () => setState(() {})),
+                child: const Text('Start'),
+              ),
+            ],
+          ),
+        ]),
+    ]);
+  }
 
   // ---------- tabs ----------
 
@@ -350,7 +407,7 @@ class _ProgramPageState extends State<ProgramPage> {
       const SizedBox(height: 8),
       _spark('Spark something for today', 'Something for today',
           (i) => i.kind == IdeaKind.grow),
-    ]);
+    ], quizTab: 0);
   }
 
   Widget _foundations() {
@@ -380,7 +437,7 @@ class _ProgramPageState extends State<ProgramPage> {
           (i) => i.kind == IdeaKind.grow && i.tag == 'Physical'),
       _spark('Spark a habit from any life area', 'Grow',
           (i) => i.kind == IdeaKind.grow),
-    ]);
+    ], quizTab: 1);
   }
 
   Widget _social() => _page([
@@ -406,7 +463,7 @@ class _ProgramPageState extends State<ProgramPage> {
             (i) => i.kind == IdeaKind.create && i.tag == 'Plans'),
         _heading('Friend network'),
         _para(friendNetworkText),
-      ]);
+      ], quizTab: 2);
 
   Widget _visibility() => _page([
         _para('One honest profile, about 20 minutes a week. Women who reach out get to see your real life first.'),
@@ -436,7 +493,7 @@ class _ProgramPageState extends State<ProgramPage> {
             ]),
           ]),
         _para(storyReplyText),
-      ]);
+      ], quizTab: 3);
 
   Widget _invitations() => _page([
         _para('Nothing turns into a date until someone asks. Invite her to something specific, and accept whatever answer you get.'),
@@ -461,7 +518,7 @@ class _ProgramPageState extends State<ProgramPage> {
           ]),
         _heading('Conduct'),
         _list(conductRules),
-      ]);
+      ], quizTab: 4);
 
   Widget _roadmap() => _page([
         _para('Three phases: build the base, get known, then start inviting.'),
@@ -471,7 +528,7 @@ class _ProgramPageState extends State<ProgramPage> {
             _check('prog_road', '${pi}_$si',
                 'Wk ${phases[pi].steps[si].week} · ${phases[pi].steps[si].text}'),
         ],
-      ]);
+      ], quizTab: 5);
 
   Widget _scorecard() {
     final data = _score(_week);
@@ -537,7 +594,7 @@ class _ProgramPageState extends State<ProgramPage> {
             border: OutlineInputBorder(), hintText: 'Notes for this week'),
         onChanged: (v) => _saveScore(_week, 'notes', v),
       ),
-    ]);
+    ], quizTab: 6);
   }
 
   Widget _videos() {
@@ -574,7 +631,7 @@ class _ProgramPageState extends State<ProgramPage> {
           ),
         ]),
       _why(const Why('About the "book a call" offer', [callNote])),
-    ]);
+    ], quizTab: 7);
   }
 
   @override
@@ -603,6 +660,7 @@ class _ProgramPageState extends State<ProgramPage> {
                     _roadmap(),
                     _scorecard(),
                     _videos(),
+                    _quizzes(),
                   ],
                 ),
               ),
