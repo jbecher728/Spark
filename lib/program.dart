@@ -641,7 +641,7 @@ class _ProgramPageState extends State<ProgramPage> {
     final watched = _set('prog_vids');
     final scheme = Theme.of(context).colorScheme;
     return _page([
-      _para('The free masterclasses from the email, matched to the week where each one helps. Watch them alongside the program, not instead of it.'),
+      _para('The free masterclasses from the email and one paid course, matched to the week where each one helps. Watch them alongside the program, not instead of it.'),
       for (var i = 0; i < videos.length; i++)
         _card([
           Text(videos[i].when,
@@ -671,6 +671,42 @@ class _ProgramPageState extends State<ProgramPage> {
           ),
         ]),
       _why(const Why('About the "book a call" offer', [callNote])),
+      _heading('Paid course'),
+      _card([
+        const Text(courseTitle,
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        Text('By $courseHost', style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 6),
+        const Text(courseFacts),
+        const SizedBox(height: 6),
+        const Text(courseFit),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => launchUrl(Uri.parse(courseUrl),
+                mode: LaunchMode.externalApplication),
+            icon: const Icon(Icons.open_in_new),
+            label: const Text('Open course page'),
+          ),
+        ),
+      ]),
+      _card([
+        Text('Lesson map  ·  ${_set('prog_course').length} of ${courseLessons.length} watched',
+            style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w600)),
+        for (var i = 0; i < courseLessons.length; i++)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.trailing,
+            value: _set('prog_course').contains('$i'),
+            onChanged: (v) => _toggle('prog_course', '$i', v ?? false),
+            title: Text('${courseLessons[i].part} · ${courseLessons[i].title}',
+                style: TextStyle(
+                    decoration: courseLessons[i].when == 'Skip'
+                        ? TextDecoration.lineThrough
+                        : null)),
+            subtitle: Text('${courseLessons[i].when}: ${courseLessons[i].note}'),
+          ),
+      ]),
     ], quizTab: 7);
   }
 

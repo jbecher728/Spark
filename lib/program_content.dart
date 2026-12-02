@@ -240,3 +240,65 @@ const videos = [
 const callNote =
     'About the "book a call" offer: it\'s free, but expect a pitch for paid '
     "coaching. Go in knowing what you want, and don't decide on the call.";
+
+// Paid course: Relationship 101 + 102 (Marczell Klein).
+// Only lesson titles and public sales-page facts are used; the notes are ours.
+
+class CourseLesson {
+  final String part;
+  final String title;
+  final String when; // matching program week, or 'Skip' / 'Optional'
+  final String note;
+  const CourseLesson(this.part, this.title, this.when, this.note);
+}
+
+const courseTitle = 'Relationship 101 + 102';
+const courseHost = 'Marczell Klein';
+const courseUrl = 'https://products.marczellklein.com/relationship-101-102';
+const courseFacts =
+    'Paid course: \$297 one-time, lifetime access, short video lessons, plus a '
+    'confidence hypnosis track and the Dominate Your Day bonus. Refund within 7 '
+    'days only if you have watched less than 25%. Price as listed in Dec 2026.';
+const courseFit =
+    'Parts of it fit this program and parts of it are built for bars, clubs and '
+    'approaching strangers, which this plan skips. Below, every lesson is matched '
+    "to the week where it helps, or marked to skip. If you buy it, watch it in "
+    "that order so you're inside the 7-day refund window while deciding.";
+
+const courseLessons = [
+  CourseLesson('101', 'Why she flakes', 'Weeks 9–11',
+      'Specific plans and a follow-up within 24 hours already cut most flakes. If she flakes twice, treat it as an answer.'),
+  CourseLesson('101', 'How to flirt', 'Weeks 8–9',
+      'Use it with women you already know from your regulars, lightly, and read whether she plays along.'),
+  CourseLesson('101', 'How to approach', 'Weeks 5–9',
+      'Apply it to starting conversations at your regulars and events, not cold approaches.'),
+  CourseLesson('101', 'How women think', 'Optional',
+      'Treat broad claims about "women" as rough patterns at most. Learn the actual person in front of you.'),
+  CourseLesson('102', 'Welcome to Relationship 102', 'Week 1', 'Orientation.'),
+  CourseLesson('102', 'The power of attraction', 'Weeks 1–4',
+      'Pair it with Foundations: attraction mostly follows how you live.'),
+  CourseLesson('102', 'How to read body language', 'Weeks 3–8',
+      'Good for every conversation at your regulars, not just with women.'),
+  CourseLesson('102', 'Boost your confidence (hypnosis)', 'Optional',
+      'The course itself says to listen somewhere quiet and never while driving. Real confidence still comes from keeping your habits.'),
+  CourseLesson('102', 'The true dating structure', 'Weeks 9–12',
+      'Compare it with the Invitations tab: clear plans, say early what you want.'),
+  CourseLesson('102', 'Stop wasting your time on her', 'Week 9+',
+      'Matches the "ask once" rule: a vague answer is a no. Stay friendly and move on.'),
+  CourseLesson('102', 'Her body language: what to know', 'Weeks 8–9',
+      'Signals can show interest, but they never replace asking clearly and hearing her answer.'),
+  CourseLesson('102', 'Freud theory: you need to know this', 'Optional',
+      "Much of Freud's theory isn't supported by modern psychology. Keep anything useful, skip the rest."),
+  CourseLesson('102', "Get anyone's number at the club", 'Skip',
+      "Doesn't fit a sober plan built on regulars and your real life."),
+  CourseLesson('102', 'Getting her number is this easy', 'Weeks 8–9',
+      'Adapt it to women you already know: a specific plan beats a number with no plan.'),
+  CourseLesson('102', 'Beliefs you may have wrong', 'Weeks 1–2',
+      'Good to watch early, alongside the Start tab.'),
+  CourseLesson('102', 'How to get over a breakup', 'When needed',
+      'Keep your regulars and daily habits going; they are what carries you through.'),
+  CourseLesson('102', 'Always be high value', 'Weeks 1–4',
+      'Read "high value" as building a life worth joining, never as status games or faking it.'),
+  CourseLesson('Bonus', 'Dominate Your Day 1 + 2', 'Weeks 1–4',
+      'Fits Foundations and your daily non-negotiables.'),
+];

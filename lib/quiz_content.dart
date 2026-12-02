@@ -383,5 +383,15 @@ const quizSets = [
       'Stop watching at the first claim',
       'Repeat them to women you meet',
     ], 'Pull out the useful one or two ideas.'),
+    QuizQ('Which Relationship 101 + 102 lesson does the program say to skip?', "Get anyone's number at the club", [
+      'How to read body language',
+      'The power of attraction',
+      'Dominate Your Day',
+    ], "It doesn't fit a sober plan built on regulars."),
+    QuizQ('If you buy the paid course, when can you still get a refund?', 'Within 7 days, if you watched less than 25%', [
+      'Any time, no questions asked',
+      'Within 30 days, whatever you watched',
+      'Never',
+    ], 'So watch it in program order while you decide.'),
   ]),
 ];
