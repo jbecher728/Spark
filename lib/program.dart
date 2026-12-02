@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'ideas.dart';
+import 'course_content.dart';
 import 'program_content.dart';
 import 'quiz.dart';
 import 'quiz_content.dart';
@@ -109,6 +110,7 @@ class _ProgramPageState extends State<ProgramPage> {
     '12 weeks',
     'Scorecard',
     'Videos',
+    'Course',
     'Quiz',
   ];
 
@@ -674,6 +676,84 @@ class _ProgramPageState extends State<ProgramPage> {
     ], quizTab: 7);
   }
 
+  Widget _course() {
+    final done = _set('prog_lessons');
+    final scheme = Theme.of(context).colorScheme;
+    final parts = <String>[];
+    for (final l in lessons) {
+      if (!parts.contains(l.part)) parts.add(l.part);
+    }
+    String partName(String p) => p == '101'
+        ? '101 · The basics'
+        : p == '102'
+            ? '102 · Going deeper'
+            : 'Bonus';
+    return _page([
+      Text(courseName,
+          style: Theme.of(context)
+              .textTheme
+              .titleLarge
+              ?.copyWith(fontWeight: FontWeight.w700)),
+      _para(courseIntro),
+      _why(const Why('The rule', [coursePrinciple])),
+      const SizedBox(height: 8),
+      LinearProgressIndicator(value: done.length / lessons.length),
+      const SizedBox(height: 4),
+      Text('${done.length} of ${lessons.length} lessons done',
+          style: Theme.of(context).textTheme.bodySmall),
+      for (final part in parts) ...[
+        _heading(partName(part)),
+        for (var i = 0; i < lessons.length; i++)
+          if (lessons[i].part == part)
+            _card([
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text('${i + 1}. ${lessons[i].title}',
+                        style: const TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700)),
+                  ),
+                  Checkbox(
+                    value: done.contains('$i'),
+                    onChanged: (v) => _toggle('prog_lessons', '$i', v ?? false),
+                  ),
+                ],
+              ),
+              Text(lessons[i].short,
+                  style: const TextStyle(fontSize: 15, height: 1.45)),
+              Theme(
+                data: Theme.of(context)
+                    .copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.only(bottom: 8),
+                  expandedAlignment: Alignment.centerLeft,
+                  title: Text('Explain',
+                      style: TextStyle(
+                          color: scheme.primary, fontWeight: FontWeight.w600)),
+                  children: [
+                    Text(lessons[i].explain,
+                        style: const TextStyle(fontSize: 15, height: 1.45)),
+                  ],
+                ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.bolt, size: 18, color: scheme.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text('Try this: ${lessons[i].tryThis}',
+                        style: const TextStyle(fontStyle: FontStyle.italic)),
+                  ),
+                ],
+              ),
+            ]),
+      ],
+    ], quizTab: 8);
+  }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -700,6 +780,7 @@ class _ProgramPageState extends State<ProgramPage> {
                     _roadmap(),
                     _scorecard(),
                     _videos(),
+                    _course(),
                     _quizzes(),
                   ],
                 ),

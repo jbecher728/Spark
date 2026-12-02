@@ -384,4 +384,56 @@ const quizSets = [
       'Repeat them to women you meet',
     ], 'Pull out the useful one or two ideas.'),
   ]),
+  QuizSet('course', 'Relationships course', 8, [
+    QuizQ('Which plan is most likely to actually happen?', '"Thursday at 6, the coffee place on Main"', [
+      '"We should hang out sometime"',
+      '"Let me know when you\'re free"',
+      '"Maybe coffee one of these days?"',
+    ], 'Specific, easy plans are easy to say yes to and easy to keep.'),
+    QuizQ('She cancels twice without offering another time. What does it usually mean?', 'A polite no, so stay friendly and step back', [
+      'Keep asking until she says yes',
+      'She is testing you, so push harder',
+      'Stop speaking to her at your regulars',
+    ], 'Interest shows up as effort, like offering a new time.'),
+    QuizQ('What is the best kind of compliment when flirting?', 'A specific one about a choice she made', [
+      'A comment about her body',
+      'The same line you use on everyone',
+      'None, because compliments look weak',
+    ], 'Notice something she chose, then ask about it.'),
+    QuizQ('What makes the easiest conversation opener?', 'Something you both share in the moment', [
+      'A memorized pickup line',
+      'A joke at her expense',
+      'Telling her your accomplishments first',
+    ], 'The place, the event or the task gives you a natural start.'),
+    QuizQ('How should you read body language?', 'Look for several signs together and changes over time', [
+      'Trust any single gesture, like crossed arms',
+      'Ignore it completely',
+      'Treat a smile as a yes',
+    ], 'One gesture means little; clusters tell you more.'),
+    QuizQ('Where does confidence that holds up come from?', 'Keeping promises to yourself', [
+      'Acting like you never feel nervous',
+      'Looking more successful than you are',
+      'Getting approval from strangers',
+    ], 'It rests on evidence of what you have done.'),
+    QuizQ('You think she might be interested. What should you do?', 'Make a clear, easy invitation and accept her answer', [
+      'Assume the signals mean yes',
+      'Wait for her to ask you out',
+      'Hint for weeks without asking',
+    ], 'Signals are hints, not permission. Her answer is what counts.'),
+    QuizQ('When is the best time to ask for her number?', 'When there is a plan to send her details about', [
+      'Right after saying hello',
+      'Only at the end of the night at a bar',
+      'Never, just wait to run into her',
+    ], 'A number tied to a real plan has somewhere to go.'),
+    QuizQ('What does "building real value" mean here?', 'A life with direction, trust and kindness', [
+      'Flashing money and acting aloof',
+      'Winning status games',
+      'Pretending not to care',
+    ], 'Status games attract people who play status games.'),
+    QuizQ('What helps most after a breakup?', 'Keeping your routine and regulars, and muting her socials', [
+      'Checking her profile every day',
+      'Jumping straight into dating to forget',
+      'Staying home and avoiding everyone',
+    ], 'Your habits give you structure while it hurts.'),
+  ]),
 ];
