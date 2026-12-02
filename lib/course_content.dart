@@ -1,19 +1,68 @@
 // Off-Market relationship course. Every lesson is original.
 // Each lesson: a short version, a longer "Explain" version, and one thing to try.
 
+/// A worked example: a weaker and a stronger version, with a note.
+/// Chat lines start with "me|" or "them|"; anything else shows as plain text.
+class Ex {
+  final List<String> weak;
+  final List<String> strong;
+  final String note;
+  const Ex(this.weak, this.strong, this.note);
+}
+
 class Lesson {
   final String part;
   final String title;
   final String short;
   final String explain;
   final String tryThis;
-  const Lesson(this.part, this.title, this.short, this.explain, this.tryThis);
+  final Ex? ex;
+  const Lesson(this.part, this.title, this.short, this.explain, this.tryThis,
+      {this.ex});
 }
 
-const courseName = 'Off-Market Relationships';
+/// A course module groups lessons by their [parts] and has its own quiz.
+class Module {
+  final String id;
+  final String title;
+  final String blurb;
+  final List<String> parts;
+  final String quizId;
+  const Module(this.id, this.title, this.blurb, this.parts, this.quizId);
+}
+
+const courseName = 'The Off-Market Course';
 const courseIntro =
-    'Short lessons on attraction, conversation and dating, built for a sober, '
-    'honest life. Read one a day, try the action, and tick it off.';
+    'Short lessons on people, dating, friendship, confidence and discipline, built '
+    'for a sober, honest life. Read one a day, try the action, tick it off, and '
+    'take each module’s quiz once you’ve finished it.';
+
+const modules = [
+  Module('relationships', 'Relationships',
+      'Attraction, flirting, starting conversations and how dating unfolds.',
+      ['101', '102', '103', 'Bonus'], 'course'),
+  Module('read', 'Reading people',
+      'What interest really looks like, in texts and in person, and how to stop guessing.',
+      ['read'], 'm_read'),
+  Module('plans', 'From texting to real life',
+      'Turn conversations into plans, ask clearly, define things, and leave well.',
+      ['plans'], 'm_plans'),
+  Module('talk', 'Conversation',
+      'Questions that go somewhere, listening people feel, stories and humor.',
+      ['talk'], 'm_talk'),
+  Module('friends', 'Friendship and belonging',
+      'How adult friendships form, deepen and last, and how to be the connector.',
+      ['friends'], 'm_friends'),
+  Module('mind', 'Confidence and mindset',
+      'Social nerves, rejection, self-talk and comparison, handled honestly.',
+      ['mind'], 'm_mind'),
+  Module('bounds', 'Boundaries and conflict',
+      'Saying no, hard conversations, repair, and taking criticism well.',
+      ['bounds'], 'm_bounds'),
+  Module('direction', 'Discipline and direction',
+      'Systems over motivation, a sober social life, money and purpose.',
+      ['direction'], 'm_direction'),
+];
 
 const coursePrinciple =
     'Nothing here is a trick. Every lesson works because it makes you clearer, '
@@ -156,4 +205,236 @@ const lessons = [
           'In the morning, skip the phone for the first 30 minutes and start on the hardest task. '
           'Momentum carries into everything else, including how you show up socially.',
       'Tonight, write tomorrow\'s wake time and your top 3 tasks.'),
+  // ---------- Reading people ----------
+  Lesson('read', 'Read the effort, not the words',
+      'Words over text cost nothing. Effort costs time: starting conversations, asking questions back, suggesting plans, and showing up. Count that.',
+      'A warm “haha yes we should!” and a short “free Thursday?” can mean opposite things. The first costs nothing; the second is a plan. '
+          'Watch four kinds of effort: who starts conversations, who asks questions back, who proposes a time, and whether plans actually happen. '
+          'Someone high on these is interested even if their texts are short. Someone low on them is not invested yet, however friendly the words. '
+          'This also works for friendships and work contacts: effort is the honest signal everywhere.',
+      'Scroll back two weeks with one person. Count who started each conversation and who suggested each plan.',
+      ex: Ex(['me|Did I do something? You’ve been quiet', 'them|lol no just busy'],
+          ['them|How did the interview go??', 'them|Also free Thursday if you still want tacos'],
+          'The second message asks a question and proposes a plan unprompted. That is effort.')),
+  Lesson('read', 'Patterns, not moments',
+      'One slow reply is noise. Three or four signs pointing the same way over a few weeks are a pattern. Judge the pattern.',
+      'Everyone has busy days, bad moods and dry spells. Reacting to single moments makes you anxious and makes you misread people. '
+          'Zoom out: over the last few weeks, is effort rising, steady or fading? Did something change, like a new job or a hard week, that explains it? '
+          'A fading pattern is information, not an insult. A rising one is your cue to invite. '
+          'Write the pattern down if you catch yourself spiraling; it is calmer on paper.',
+      'Next time a reply feels off, wait a day and look at the last three weeks before you react.'),
+  Lesson('read', 'Reading the room in person',
+      'In person, look for clusters: facing you, asking follow-ups, staying longer than planned. When unsure, ask. Signals are hints, never permission.',
+      'Comfort shows up as several things at once: body turned toward you, relaxed shoulders, easy laughter, questions back, and lingering when she could leave. '
+          'Slow down when you see a cluster the other way: short answers, angling away, checking the phone or the door. '
+          'Context matters. Someone tired, cold or shy can look closed while being interested, which is why clusters and changes over time beat single gestures. '
+          'Interest is never permission for touch. Physical contact should be clearly welcome, and asking is always fine.',
+      'In your next group setting, notice who leans in when you talk and who drifts away. Adjust who you spend time with.'),
+  Lesson('read', 'Your own signals',
+      'People read you too. Phone away, facing them, steady eye contact and real follow-up questions say “I’m interested in you” before you say it.',
+      'Most people underestimate how much they show. Half-listening while checking a phone tells someone they are second place. '
+          'Small changes do a lot: put the phone face down or away, turn your shoulders toward the person, and ask a second question about their answer. '
+          'Your tone matters more than your words. A relaxed, unhurried voice reads as confident; rushing reads as nervous. '
+          'If you are nervous, it is fine to say so lightly. Honesty is disarming.',
+      'For one day, keep your phone out of sight in every conversation and notice how they go.'),
+
+  // ---------- From texting to real life ----------
+  Lesson('plans', 'Texting is the hallway',
+      'Texting gets you to the door. Time together is the room. Keep texts for a bit of banter and logistics, and save the real talk for in person.',
+      'Long threads feel like progress, but you can text someone for months and still be strangers. '
+          'A simple rhythm works: a little back and forth, a specific invite with a day, a time and a place, then confirm. '
+          'If a text conversation is going great, that is the moment to suggest meeting, not to keep it going for three more hours. '
+          'This works for friends too: the friend you text daily but never see is drifting.',
+      'Turn your next “we should…” into a plan with a day, a time and a place.',
+      ex: Ex(['me|We should get food sometime', 'them|Yeah def!'],
+          ['me|Tacos at Rosa’s Thursday at 7? I’ll grab a table', 'them|Yes! See you there'],
+          'Day, time, place. Nothing left to negotiate.')),
+  Lesson('plans', 'Match effort, stop chasing',
+      'Reply at about the length and energy they send. Don’t send a second message until they answer the first. Leave room for them to invest.',
+      'When one person sends three messages for every one back, both people feel it. The chaser gets anxious; the other person feels pressure or gets used to not trying. '
+          'Matching is not playing it cool. It is leaving space so you can actually see what they want. '
+          'If you planned the last two hangouts, let them suggest the next. If you asked the last question, let them carry the next beat. '
+          'The cure for chasing is a full life: when your days are busy with things you care about, a slow reply is just a slow reply.',
+      'For one week, never double-text. Notice who fills the space.',
+      ex: Ex(['me|Hey!', 'me|How was your day?', 'me|Oh you’re probably busy haha'],
+          ['me|Hope the presentation went well. Tell me how it went when you’re free'],
+          'One warm, complete message that doesn’t need an instant reply.')),
+  Lesson('plans', 'Ask clearly, skip the reassurance loop',
+      'Say what you want in one sentence, with no apology and no escape hatch. Then be fine with either answer.',
+      'Clear asks feel risky but are kinder: easy to answer, easy to decline. Hiding an invite inside a joke or three apologies makes it hard for anyone to say yes. '
+          'Drop the reassurance habits: “are we good?”, “are you mad?”, over-explaining a simple message. They signal anxiety and put the other person in charge of your mood. '
+          'If something genuinely worries you, raise it calmly in person, once.',
+      'Rewrite your last invite in one sentence with no apology.',
+      ex: Ex(['me|Sorry if this is weird but would you maybe want to get dinner sometime? No pressure lol'],
+          ['me|I’d like to take you to dinner Friday. Are you in?'],
+          'Short, warm, clear. Easy to answer either way.')),
+  Lesson('plans', 'Defining the relationship',
+      'After real time together, say what you want and ask what they want. Talk about your feelings, not their behavior, and be ready for any answer.',
+      'Situationships stall because nobody says anything. Hinting feels safe, but it keeps both people guessing for months. '
+          'Good timing: you have spent real time together in person, you notice you want more, and you would rather know than guess. '
+          'Good form: in person or on a call if you can, about you rather than an accusation, ending with a real question, and no ultimatums. '
+          'A yes is great. A no or “I don’t know” is information you did not have yesterday, and it frees your time.',
+      'Write the one sentence you would want to say. Say it out loud once so it’s ready.',
+      ex: Ex(['me|So what are we even doing? You never text first'],
+          ['me|I really like spending time with you and I’d like it to be more than friends. How do you feel about that?'],
+          'About you, not their behavior, with a real question at the end.')),
+  Lesson('plans', 'Leaving with dignity',
+      'When the answer is no, or effort only flows one way, step back. Quietly if little was said; with one kind message if something was real.',
+      'Walking away is not losing. It is choosing where your time goes. '
+          'Signs it is time: you said what you want and got a no or a long maybe, you stopped initiating and nothing came back, or you feel worse after most conversations. '
+          'If nothing much was ever said, simply stop initiating and stay friendly. If there was something real, send one warm, clear message with no blame. '
+          'Then protect your regulars: stay polite and normal there, so your social life survives.',
+      'If you are unsure about someone, stop initiating for two weeks. Their next move will make the decision easier.',
+      ex: Ex(['me|Clearly you don’t care so I’m done. Have a nice life'],
+          ['me|I’ve enjoyed our time together. I want more than this is, so I’m going to step back. No hard feelings, I wish you the best'],
+          'Warm, clear, no blame. You leave the way you’d want to be remembered.')),
+
+  // ---------- Conversation ----------
+  Lesson('talk', 'Questions that go somewhere',
+      'The second question matters more than the first. Ask about their answer: why, how, what was that like. That is where real conversation starts.',
+      'Most small talk stalls because each question starts a new topic. “What do you do?” then “Where are you from?” feels like an interview. '
+          'Instead, follow the thread: “What got you into that?”, “What’s the hardest part?”, “What would you do if you weren’t doing it?” '
+          'Move from facts to feelings to meaning over time: what they do, what they like about it, why it matters to them. '
+          'Share something of your own after a couple of questions so it is a conversation, not an interrogation.',
+      'In your next conversation, ask at least two follow-up questions about the same topic before changing it.'),
+  Lesson('talk', 'Listening people can feel',
+      'Listening isn’t waiting to talk. Reflect back what you heard, ask about it, and let pauses be. People remember how heard they felt.',
+      'Three habits make listening visible: summarize in a few words (“So the move was harder than you expected”), name the feeling you notice (“That sounds frustrating”), and ask one more question. '
+          'Resist topping their story with yours, jumping to advice, or filling every pause. A short silence often brings out the real answer. '
+          'If they want advice, they will usually ask. If you are unsure, ask: “Do you want ideas, or just to vent?”',
+      'Today, before giving any opinion, repeat back what someone said in your own words.'),
+  Lesson('talk', 'Stories and open loops',
+      'A good story has a setup, a moment of tension, and a payoff. Opening a loop gets attention; closing it builds trust. Always pay it off.',
+      'Spark’s hooks work in conversation too: “The weirdest thing happened at the hardware store” makes people lean in. '
+          'Keep stories short: where you were, what went wrong or surprised you, how it turned out, and why it mattered. Cut every detail that doesn’t serve the ending. '
+          'Leaving a loop open on purpose, like “I’ll tell you how the build turns out”, gives people a reason to come back. But close it next time. '
+          'An open loop you never close feels like a tactic.',
+      'Prepare one 60-second story from this week, with a clear ending. Tell it to someone.'),
+  Lesson('talk', 'Humor and teasing, kindly',
+      'Light teasing builds closeness when it is about something small and chosen, never about looks, weight or insecurities. Laugh at yourself first.',
+      'Playful humor signals comfort. The safe zone is choices and situations: their terrible coffee order, your own failed DIY project. '
+          'Watch the reaction. If they laugh and tease back, you can play. If they go quiet, apologize lightly and move on. '
+          'Self-deprecating humor works in small doses; too much reads as low confidence. '
+          'Humor is never a cover for a real criticism. Say real things plainly.',
+      'Make one light, kind joke about yourself today, then move the attention back to the other person.'),
+
+  // ---------- Friendship and belonging ----------
+  Lesson('friends', 'Friendship takes hours',
+      'Research suggests it takes roughly 50 hours together to go from acquaintance to casual friend, and 200 or more for a close friend. Repetition does the work.',
+      'Adults lose friends mostly because the built-in time disappears: no school, no dorm, fewer shared routines. '
+          'Friendship needs three things: repeated contact, unplanned time, and a setting where people can let their guard down. Your weekly regulars give you all three. '
+          'Don’t judge a new connection by one great or awkward conversation. Judge it after a dozen meetings.',
+      'Count how many hours you spent with friends last week. Pick one regular to protect next week.'),
+  Lesson('friends', 'From acquaintance to friend',
+      'Most acquaintances stay acquaintances because nobody makes the first invite. Be the one who says “Want to grab food after?”',
+      'The jump from “person I see at the gym” to “friend” almost always starts with one small invite outside the usual setting. It feels risky, but most people are quietly hoping someone else will ask. '
+          'Start small: food right after, a related event, helping with a project. '
+          'Share a little more each time, and match what they share back. Closeness grows in small, reciprocal steps, not one big confession.',
+      'Invite one acquaintance to something small outside your usual setting this week.'),
+  Lesson('friends', 'Keeping friends',
+      'Friendships fade from neglect, not conflict. A recurring ritual and a quick check-in every few weeks keep them alive.',
+      'The friends who last usually have a rhythm: a monthly breakfast, a weekly game, a yearly trip. Rituals remove the planning work. '
+          'Between meetups, small touches count: sending something that reminded you of them, remembering a big day, asking how the thing they were worried about turned out. '
+          'Show up when it matters most: moves, losses, celebrations. Those moments build more loyalty than a hundred casual hangouts.',
+      'Set up one recurring plan with a friend, with a fixed day.'),
+  Lesson('friends', 'Being the connector',
+      'The person who brings people together becomes the center of a social circle. Host, introduce people, and make newcomers feel welcome.',
+      'Every group has someone who organizes and someone who notices the person standing alone. Be both. '
+          'Introduce people with a hook: “You two both restore old electronics.” Then step back and let them talk. '
+          'Hosting doesn’t need to be fancy: a cookout, a game night, a build night. Consistency beats polish. '
+          'Connectors get invited to more things, hear about more opportunities, and meet more people, partners included.',
+      'At your next gathering, introduce two people who don’t know each other, with a reason they should talk.'),
+
+  // ---------- Confidence and mindset ----------
+  Lesson('mind', 'Climbing the comfort ladder',
+      'Social nerves shrink with practice, not avoidance. Make a ladder of small steps, from easy to hard, and climb one rung at a time.',
+      'Avoiding what scares you feels good now and makes it bigger later. Facing it in small, repeated doses teaches your nervous system that it is safe. '
+          'Build a ladder: say hi to a cashier, ask a stranger for a recommendation, chat at a regular, invite someone to food, host an event. '
+          'Stay on a rung until it feels boring, then step up. Expect some nerves every time; the goal is to act anyway, not to feel nothing. '
+          'If anxiety is heavy or constant, a therapist who works with social anxiety can speed this up a lot.',
+      'Write a 5-step comfort ladder for yourself and do step 1 today.'),
+  Lesson('mind', 'Rejection is information',
+      'A no is about fit, timing or their situation far more often than your worth. Take it warmly, learn what you can, and keep your next ask.',
+      'Everyone who has a full social life has been turned down a lot. They just kept asking. '
+          'Separate the ask from your identity: you made a clear, kind invitation. That was the win. Their answer is information about fit. '
+          'Respond with warmth (“No worries, glad I asked”) and keep things normal next time you see them. That grace is remembered. '
+          'Track asks made, not yeses. The yeses follow the asks.',
+      'Make one ask this week where a no is possible. Count it as a win whatever the answer.'),
+  Lesson('mind', 'Talking to yourself like a coach',
+      'Notice harsh self-talk, then rewrite it the way a good coach would: honest about the mistake, clear about the next step.',
+      'Thoughts like “I always mess this up” or “I’m boring” feel like facts but are usually exaggerations. '
+          'Catch them, then check: is it fully true? What would I say to a friend who said this? What is one thing I can do next? '
+          'A coach doesn’t lie (“that was perfect”) or crush (“you’re hopeless”). They say: “That conversation stalled. Next time, ask a follow-up.” '
+          'Over weeks, this rewrites the voice in your head.',
+      'Write down one harsh thought you had this week and rewrite it as a coach would.'),
+  Lesson('mind', 'Your own lane',
+      'Comparing your behind-the-scenes to others’ highlight reels is a losing game. Compare yourself to who you were 12 weeks ago.',
+      'Social media shows everyone’s best moments, carefully chosen. It is not a fair measure. '
+          'Use your scorecard instead: are you showing up more, talking to more people, keeping more promises than three months ago? '
+          'If someone’s life inspires you, ask what one habit of theirs you could borrow. Envy turns into a plan. '
+          'If certain accounts reliably make you feel worse, mute them. You are allowed to curate your inputs.',
+      'Mute three accounts that make you feel worse about your life.'),
+
+  // ---------- Boundaries and conflict ----------
+  Lesson('bounds', 'Saying no without the guilt',
+      'A clear, kind no is a gift: it protects your time and makes your yes mean something. Keep it short and skip the long excuses.',
+      'People who can’t say no end up resentful, overbooked and less reliable. '
+          'A good no is warm, brief and final: “Thanks for asking, I can’t make it this time.” You don’t owe a detailed reason. Long excuses invite negotiation. '
+          'If you want to keep the door open, offer what you can do: “I can’t help Saturday, but I can drop off the ladder Friday.” '
+          'This includes drinks: “I’m good with a soda” is a complete answer.',
+      'Say one clean no this week, without an excuse.',
+      ex: Ex(['me|Ugh I’m so sorry, I would totally come but I have this thing and also I’m kind of tired and…'],
+          ['me|Thanks for the invite. I can’t make it this time, have a great night'],
+          'Warm, short, no negotiation.')),
+  Lesson('bounds', 'Hard conversations',
+      'Raise one issue at a time, in person, calmly. Describe what happened, how it affected you, and what you’d like. Then listen.',
+      'Most conflicts grow because nobody raises them, then they explode all at once. '
+          'A simple shape: “When X happened, I felt Y. Going forward, could we Z?” Stick to one specific event, not “you always.” '
+          'Pick a calm time, not in the heat of the moment, and not over text if you can avoid it. '
+          'Then genuinely listen to their side. You might learn something that changes your view, and that is a good outcome too.',
+      'Think of one small thing that’s been bothering you. Write it in the “When X, I felt Y, could we Z” shape.'),
+  Lesson('bounds', 'Repair after conflict',
+      'Strong relationships aren’t the ones without conflict; they’re the ones that repair well. A real apology names what you did and what you’ll change.',
+      'Weak apologies sound like “sorry you feel that way” or “sorry, but…”. They protect you, not the relationship. '
+          'A real one has three parts: what you did, how it likely affected them, and what you will do differently. No excuses attached. '
+          'If you were wronged, accepting a sincere apology gracefully matters just as much. Repair is a two-person skill. '
+          'Check back later: “Are we good after last week?” shows you care about the relationship, not just winning.',
+      'If you owe someone an apology, give a three-part one this week.'),
+  Lesson('bounds', 'Taking criticism well',
+      'When someone criticizes you, get curious before you get defensive. Ask for an example, thank them, and decide later what to keep.',
+      'Defensiveness is automatic; curiosity takes practice. In the moment, slow down and ask: “Can you give me an example?” '
+          'You don’t have to agree on the spot. “Thanks, let me think about that” is a strong answer. '
+          'Later, sort it: what is true, what is partly true, what is about them. Keep the useful part. '
+          'People who take feedback well get more of it, and grow faster than everyone around them.',
+      'Ask someone you trust: “What’s one thing I could do better?” Thank them, then think about it for a day.'),
+
+  // ---------- Discipline and direction ----------
+  Lesson('direction', 'Systems beat motivation',
+      'Motivation comes and goes. Design your environment so the right thing is easy: clothes laid out, phone outside the bedroom, healthy food in sight.',
+      'Willpower is a poor plan. People who seem disciplined usually just have better setups. '
+          'Make good habits obvious and easy: gym bag by the door, book on the pillow, water bottle on the desk. '
+          'Make bad habits hard: apps logged out, junk food not in the house, phone charging in another room. '
+          'Attach new habits to existing ones: after coffee, 10 minutes of reading. After work, change into gym clothes.',
+      'Make one change to your home tonight that makes tomorrow’s habit easier.'),
+  Lesson('direction', 'A sober social life',
+      'Sobriety and a full social life go together fine. Plan the drink you’ll order, choose activities over bar-sitting, and leave when you’re ready.',
+      'The hardest part is usually the first few events and the question “why aren’t you drinking?” A short, calm answer works: “I don’t drink, I feel better without it.” '
+          'Have your order ready: soda and lime, NA beer, mocktail. A drink in hand ends most questions. '
+          'Choose plans built around doing something: hikes, games, sports, cooking, trivia. Late nights at bars get less fun sober, and that is useful information. '
+          'Have your own ride and leave when the night turns sloppy. A strong early exit is a skill.',
+      'Write your one-line answer to “why aren’t you drinking?” and practice it once.'),
+  Lesson('direction', 'Money as stability',
+      'Money in this program isn’t about showing off. It’s about calm: a cushion for surprises, spending that matches your values, and a plan you stick to.',
+      'Financial stress leaks into everything: mood, sleep, patience with people. '
+          'The basics are dull and powerful: know where your money goes each month, build an emergency cushion, avoid high-interest debt, and invest steadily for the long term. '
+          'Spend on what matters to you, like experiences with friends, tools for your projects, and health, and cut what doesn’t. '
+          'Stability reads as attractive because it is calm, not because it’s flashy.',
+      'Look at last month’s spending and find one thing to cut and one thing that was worth every dollar.'),
+  Lesson('direction', 'Knowing what you’re for',
+      'Direction is attractive and steadying. Write down your top values and one goal for this year in each part of life, then check your weeks against them.',
+      'People with direction are easier to be around: they make decisions faster, waste less time, and have something to talk about. '
+          'Pick 3 to 5 values you actually live by, like honesty, building, family or health. '
+          'Set one goal for the year in a few areas of life: body, work or money, friends, mind, purpose. Keep them small enough to measure. '
+          'Once a week, ask: did my calendar match my values? Adjust next week, not your whole life.',
+      'Write your top 3 values and one goal for the next 90 days.'),
 ];

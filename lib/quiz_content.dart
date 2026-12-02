@@ -436,4 +436,298 @@ const quizSets = [
       'Staying home and avoiding everyone',
     ], 'Your habits give you structure while it hurts.'),
   ]),
+  QuizSet('m_read', 'Reading people', -1, [
+    QuizQ('What is the most honest signal of interest?', 'Effort: starting conversations, asking back, proposing plans, showing up', [
+      'Lots of emojis and “haha”',
+      'How fast they reply to one message',
+      'Whether they say “we should hang out”',
+    ], 'Words are cheap; effort costs time.'),
+    QuizQ('Who is more interested: short texts with a plan, or warm texts with no plan?', 'Short texts that propose a plan', [
+      'Warm texts with no plan',
+      'They are exactly the same',
+      'Neither; texting tells you nothing',
+    ], 'Proposing a time is investment. Warm words alone are not.'),
+    QuizQ('She takes a day to reply once. What should you do?', 'Treat it as noise and look at the pattern over weeks', [
+      'Ask if she is mad at you',
+      'Send two more messages to keep it going',
+      'Decide she has lost interest',
+    ], 'One moment is noise; a pattern is information.'),
+    QuizQ('What counts as a real pattern?', 'Three or four signs pointing the same way over a few weeks', [
+      'One late reply',
+      'A single dry conversation',
+      'Your gut feeling in the moment',
+    ], 'Judge the trend, not the latest message.'),
+    QuizQ('In person, what usually signals comfort?', 'A cluster: facing you, asking follow-ups, staying longer than planned', [
+      'Crossed arms alone',
+      'One glance in your direction',
+      'Being polite to everyone',
+    ], 'Clusters and changes over time beat single gestures.'),
+    QuizQ('You think she is interested. Does that mean touch is welcome?', 'No. Interest is never permission; contact should be clearly welcome, and asking is fine', [
+      'Yes, signals are enough',
+      'Yes, if she laughed at your joke',
+      'Only if her friends say so',
+    ], 'Signals are hints, never permission.'),
+    QuizQ('What does keeping your phone out of sight say?', '“I’m interested in you, you have my attention”', [
+      '“I’m too busy for this”',
+      'Nothing; people don’t notice',
+      '“I’m nervous”',
+    ], 'People read your signals as much as you read theirs.'),
+    QuizQ('You feel nervous in a conversation. What helps?', 'Saying so lightly; honesty is disarming', [
+      'Hiding it by acting aloof',
+      'Leaving immediately',
+      'Talking faster to fill the silence',
+    ], 'A relaxed admission takes the pressure off both of you.'),
+  ]),
+  QuizSet('m_plans', 'From texting to real life', -1, [
+    QuizQ('What is texting for, in this course?', 'A little banter and logistics on the way to meeting in person', [
+      'The main way to build a relationship',
+      'Long deep conversations every night',
+      'Testing someone before you ever meet',
+    ], 'Texting is the hallway; time together is the room.'),
+    QuizQ('A text conversation is going great. What should you do?', 'Suggest meeting up with a specific plan', [
+      'Keep it going for hours',
+      'Stop replying so you seem busy',
+      'Wait until she suggests meeting',
+    ], 'A great conversation is the moment to invite.'),
+    QuizQ('She hasn’t answered your last message. What now?', 'Wait. Don’t send a second message until she answers', [
+      'Send a follow-up every few hours',
+      'Ask if you did something wrong',
+      'Send a long message explaining yourself',
+    ], 'Leave room for her to invest.'),
+    QuizQ('Which invite is strongest?', '“I’d like to take you to dinner Friday. Are you in?”', [
+      '“Sorry if this is weird, but maybe dinner sometime? No pressure lol”',
+      '“We should do something sometime”',
+      '“If you ever want to, I guess we could hang out”',
+    ], 'One clear sentence, no apology, easy to answer.'),
+    QuizQ('What is a “reassurance loop”?', 'Repeatedly asking things like “are we good?” after slow replies', [
+      'A healthy way to stay close',
+      'Confirming plans the day before',
+      'Asking follow-up questions',
+    ], 'It signals anxiety and hands your mood to someone else.'),
+    QuizQ('How should you bring up defining the relationship?', 'Talk about your feelings and ask a real question, ideally in person', [
+      'Accuse her of not texting first',
+      'Give an ultimatum',
+      'Hint for months and hope she says it',
+    ], 'About you, not their behavior, with a real question.'),
+    QuizQ('Little was ever said and things are fading. How do you step back?', 'Quietly stop initiating and stay friendly', [
+      'Send a long angry message',
+      'Ghost her at your shared regulars',
+      'Ask her friends to tell her',
+    ], 'Quiet exits fit when nothing much was said.'),
+    QuizQ('After stepping back, how do you act at shared regulars?', 'Polite and normal, so your social life survives', [
+      'Stop going for good',
+      'Avoid eye contact',
+      'Bring a date to make a point',
+    ], 'Your regulars are yours to keep.'),
+  ]),
+  QuizSet('m_talk', 'Conversation', -1, [
+    QuizQ('Which matters more in conversation?', 'The follow-up question about their answer', [
+      'The first question',
+      'Having a list of topics ready',
+      'Talking about yourself first',
+    ], 'The second question is where real conversation starts.'),
+    QuizQ('Why does small talk often feel like an interview?', 'Each question starts a new topic instead of following the thread', [
+      'Because people are boring',
+      'Because you asked too many follow-ups',
+      'Because silence is always bad',
+    ], 'Follow the thread instead of hopping topics.'),
+    QuizQ('What does visible listening look like?', 'Summarizing what you heard and asking one more question', [
+      'Topping their story with a better one',
+      'Jumping straight to advice',
+      'Filling every pause',
+    ], 'People remember how heard they felt.'),
+    QuizQ('Not sure if they want advice?', 'Ask: “Do you want ideas, or just to vent?”', [
+      'Always give advice',
+      'Never give advice',
+      'Change the subject',
+    ], 'Asking saves you both from a mismatch.'),
+    QuizQ('What makes a good short story?', 'Setup, tension, payoff, and cutting details that don’t serve the ending', [
+      'Every detail, in order',
+      'No ending, so people wonder',
+      'Making it longer for suspense',
+    ], 'Short and with a clear ending.'),
+    QuizQ('What should you do with an open loop you start?', 'Close it next time; always pay it off', [
+      'Leave it open to keep them hooked',
+      'Pretend you never said it',
+      'Open three more',
+    ], 'An open loop you never close feels like a tactic.'),
+    QuizQ('What is safe to tease about?', 'Small choices and situations, like a bad coffee order', [
+      'Looks or weight',
+      'Their insecurities',
+      'Their family',
+    ], 'Keep teasing small, chosen and kind.'),
+    QuizQ('A tease lands badly and they go quiet. What now?', 'Apologize lightly and move on', [
+      'Double down so you don’t look weak',
+      'Explain why it was funny',
+      'Leave the conversation',
+    ], 'Watch the reaction and adjust.'),
+  ]),
+  QuizSet('m_friends', 'Friendship and belonging', -1, [
+    QuizQ('Roughly how much time does it take to become casual friends?', 'Around 50 hours together', [
+      'One great conversation',
+      'About 2 hours',
+      'Exactly one year, no matter what',
+    ], 'Research puts casual friendship around 50 hours, close friendship around 200.'),
+    QuizQ('Why do adults lose friends?', 'The built-in shared time disappears', [
+      'Adults don’t need friends',
+      'Because of big fights, mostly',
+      'Friendships always end after college',
+    ], 'Neglect, not conflict, is the usual cause.'),
+    QuizQ('How do acquaintances usually become friends?', 'Someone makes a small invite outside the usual setting', [
+      'They just happen on their own',
+      'By sharing your deepest secrets on day one',
+      'By waiting for the other person to ask',
+    ], 'Be the one who asks first.'),
+    QuizQ('How does closeness grow?', 'In small, reciprocal steps of sharing', [
+      'One big confession',
+      'Never sharing anything personal',
+      'Sharing everything at once',
+    ], 'Share a little more each time, and match what they share.'),
+    QuizQ('What keeps friendships alive over years?', 'Recurring rituals and small check-ins', [
+      'Only meeting when there’s a crisis',
+      'Waiting for them to reach out',
+      'One big trip every decade',
+    ], 'Rituals remove the planning work.'),
+    QuizQ('When does showing up build the most loyalty?', 'During moves, losses and celebrations', [
+      'Only on ordinary weekends',
+      'Never; loyalty is automatic',
+      'Only when it’s convenient',
+    ], 'Big moments matter most.'),
+    QuizQ('How should you introduce two people?', 'With a hook about something they share, then step back', [
+      'Just say their names and walk away',
+      'Tell each of them the other’s secrets',
+      'Do all the talking for them',
+    ], 'A shared hook gives them a reason to talk.'),
+    QuizQ('Why be the connector?', 'Connectors get invited more and meet more people', [
+      'It’s a lot of work for nothing',
+      'Only so people owe you favors',
+      'It makes you look busy',
+    ], 'Bringing people together puts you at the center.'),
+  ]),
+  QuizSet('m_mind', 'Confidence and mindset', -1, [
+    QuizQ('How do social nerves shrink?', 'With small, repeated practice steps', [
+      'By avoiding scary situations',
+      'By waiting until you feel ready',
+      'With one huge leap',
+    ], 'Avoidance makes fear bigger later.'),
+    QuizQ('When do you move up a rung on your comfort ladder?', 'When the current rung feels boring', [
+      'After one try, no matter what',
+      'Never; stay comfortable',
+      'Skip straight to the top',
+    ], 'Boring means your nervous system learned it’s safe.'),
+    QuizQ('What’s the goal with nerves?', 'To act anyway, not to feel nothing', [
+      'To feel no nerves at all first',
+      'To hide them completely',
+      'To quit when they show up',
+    ], 'Some nerves every time is normal.'),
+    QuizQ('A no is usually about…', 'Fit, timing or their situation', [
+      'Your worth as a person',
+      'Proof you should stop asking anyone',
+      'A sign to argue your case',
+    ], 'Rejection is information about fit.'),
+    QuizQ('What should you track to stay motivated?', 'Asks made', [
+      'Only yeses',
+      'Rejections, to prove a point',
+      'Nothing',
+    ], 'The yeses follow the asks.'),
+    QuizQ('How does a good coach talk about a mistake?', 'Honest about what happened, clear about the next step', [
+      '“That was perfect”',
+      '“You’re hopeless”',
+      'They ignore it',
+    ], 'Neither lying nor crushing.'),
+    QuizQ('Who should you compare yourself to?', 'Yourself 12 weeks ago', [
+      'People’s highlight reels online',
+      'Your most successful friend',
+      'Celebrities',
+    ], 'Use your scorecard, not social media.'),
+    QuizQ('Certain accounts always make you feel worse. What do you do?', 'Mute them', [
+      'Check them more often',
+      'Comment on them',
+      'Copy their life exactly',
+    ], 'You’re allowed to curate your inputs.'),
+  ]),
+  QuizSet('m_bounds', 'Boundaries and conflict', -1, [
+    QuizQ('What makes a good no?', 'Warm, brief and final, with no long excuse', [
+      'A long detailed explanation',
+      'Saying yes and not showing up',
+      'Ignoring the invite',
+    ], 'Long excuses invite negotiation.'),
+    QuizQ('Someone pushes you to drink. A complete answer is…', '“I’m good with a soda.”', [
+      'Giving in so you fit in',
+      'A long explanation of your history',
+      'Leaving without a word',
+    ], 'Short and calm is enough.'),
+    QuizQ('Which is the right shape for raising an issue?', '“When X happened, I felt Y. Could we Z?”', [
+      '“You always do this”',
+      '“Everyone thinks you’re selfish”',
+      'Saying nothing until you explode',
+    ], 'One specific event, your feelings, a clear request.'),
+    QuizQ('When should you raise a hard topic?', 'At a calm time, ideally in person', [
+      'In the heat of the moment',
+      'In a long text at 2 am',
+      'In front of a group',
+    ], 'Calm and private works best.'),
+    QuizQ('Which is a real apology?', 'Naming what you did, its effect, and what you’ll change', [
+      '“Sorry you feel that way”',
+      '“Sorry, but you started it”',
+      '“Whatever, sorry”',
+    ], 'No excuses attached.'),
+    QuizQ('What makes relationships strong?', 'Repairing well after conflict', [
+      'Never having any conflict',
+      'Always winning arguments',
+      'Avoiding hard topics forever',
+    ], 'Repair is a two-person skill.'),
+    QuizQ('Someone criticizes you. What’s the first move?', 'Get curious and ask for an example', [
+      'Defend yourself immediately',
+      'Criticize them back',
+      'Agree with everything to end it',
+    ], 'Curiosity before defensiveness.'),
+    QuizQ('Is “Thanks, let me think about that” a good response to criticism?', 'Yes; you can sort what’s true later', [
+      'No; you must agree on the spot',
+      'No; it sounds weak',
+      'Only if they’re your boss',
+    ], 'Keep the useful part, leave the rest.'),
+  ]),
+  QuizSet('m_direction', 'Discipline and direction', -1, [
+    QuizQ('What beats motivation?', 'Systems and an environment that makes good habits easy', [
+      'More willpower',
+      'Waiting until you feel like it',
+      'Big New Year’s resolutions',
+    ], 'Disciplined people usually just have better setups.'),
+    QuizQ('Which is an example of making a bad habit harder?', 'Charging your phone in another room', [
+      'Keeping junk food on the counter',
+      'Staying logged into every app',
+      'Putting the TV remote in your hand',
+    ], 'Add friction to what you want less of.'),
+    QuizQ('What is habit stacking?', 'Attaching a new habit to one you already do', [
+      'Doing ten new habits at once',
+      'Stacking up excuses',
+      'Only doing habits on weekends',
+    ], 'After coffee, 10 minutes of reading.'),
+    QuizQ('Someone asks why you aren’t drinking. Best answer?', 'A short, calm line like “I feel better without it”', [
+      'A long story about your past',
+      'Have one drink to avoid the question',
+      'Leave immediately',
+    ], 'Short and calm ends most questions.'),
+    QuizQ('Which plans suit a sober social life best?', 'Activity-based plans like hikes, games, sports and cooking', [
+      'Long nights sitting at bars',
+      'Staying home every weekend',
+      'Only events with an open bar',
+    ], 'Doing something together beats bar-sitting.'),
+    QuizQ('What is money for in this course?', 'Calm and stability, not showing off', [
+      'Impressing people on the first date',
+      'Buying status symbols',
+      'Nothing; money doesn’t matter at all',
+    ], 'Stability reads as attractive because it’s calm.'),
+    QuizQ('Which is one of the money basics?', 'An emergency cushion and avoiding high-interest debt', [
+      'Spending everything each month',
+      'Using credit to look successful',
+      'Never knowing where your money goes',
+    ], 'Dull and powerful.'),
+    QuizQ('How often should you check your calendar against your values?', 'Once a week, adjusting next week', [
+      'Never',
+      'Once every five years',
+      'Only when something goes wrong',
+    ], 'Small weekly adjustments beat big overhauls.'),
+  ]),
 ];

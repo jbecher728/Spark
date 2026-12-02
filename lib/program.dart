@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'ideas.dart';
+import 'course.dart';
 import 'course_content.dart';
 import 'program_content.dart';
 import 'quiz.dart';
@@ -677,19 +678,10 @@ class _ProgramPageState extends State<ProgramPage> {
   }
 
   Widget _course() {
-    final done = _set('prog_lessons');
+    final done = _set(lessonsDoneKey);
     final scheme = Theme.of(context).colorScheme;
-    final parts = <String>[];
-    for (final l in lessons) {
-      if (!parts.contains(l.part)) parts.add(l.part);
-    }
-    String partName(String p) => p == '101'
-        ? '101 · The basics'
-        : p == '102'
-            ? '102 · Going deeper'
-            : p == '103'
-                ? '103 · Next level'
-                : 'Bonus';
+    final total = lessons.length;
+    final finished = [for (var i = 0; i < total; i++) '$i'].where(done.contains).length;
     return _page([
       Text(courseName,
           style: Theme.of(context)
@@ -699,61 +691,84 @@ class _ProgramPageState extends State<ProgramPage> {
       _para(courseIntro),
       _why(const Why('The rule', [coursePrinciple])),
       const SizedBox(height: 8),
-      LinearProgressIndicator(value: done.length / lessons.length),
+      LinearProgressIndicator(
+          value: total == 0 ? 0 : finished / total,
+          borderRadius: BorderRadius.circular(4)),
       const SizedBox(height: 4),
-      Text('${done.length} of ${lessons.length} lessons done',
+      Text('$finished of $total lessons done · ${modules.length} modules',
           style: Theme.of(context).textTheme.bodySmall),
-      for (final part in parts) ...[
-        _heading(partName(part)),
-        for (var i = 0; i < lessons.length; i++)
-          if (lessons[i].part == part)
-            _card([
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text('${i + 1}. ${lessons[i].title}',
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.w700)),
-                  ),
-                  Checkbox(
-                    value: done.contains('$i'),
-                    onChanged: (v) => _toggle('prog_lessons', '$i', v ?? false),
-                  ),
-                ],
-              ),
-              Text(lessons[i].short,
-                  style: const TextStyle(fontSize: 15, height: 1.45)),
-              Theme(
-                data: Theme.of(context)
-                    .copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  childrenPadding: const EdgeInsets.only(bottom: 8),
-                  expandedAlignment: Alignment.centerLeft,
-                  title: Text('Explain',
-                      style: TextStyle(
-                          color: scheme.primary, fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      for (var mi = 0; mi < modules.length; mi++)
+        Builder(builder: (ctx) {
+          final m = modules[mi];
+          final idx = lessonIndexes(m);
+          final d = idx.where((i) => done.contains('$i')).length;
+          final quiz = quizFor(m);
+          final hist = quiz == null ? <Attempt>[] : quizHistory(_p, quiz.id);
+          final status = [
+            '$d/${idx.length} lessons',
+            if (quiz != null)
+              hist.isEmpty
+                  ? 'quiz not taken'
+                  : 'quiz ${hist.last.score}/${quiz.questions.length}',
+          ].join(' · ');
+          return Card(
+            elevation: 0,
+            margin: const EdgeInsets.symmetric(vertical: 6),
+            color: scheme.surfaceContainerLow,
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => openModule(context, m, onDone: () => setState(() {})),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
                   children: [
-                    Text(lessons[i].explain,
-                        style: const TextStyle(fontSize: 15, height: 1.45)),
+                    SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          CircularProgressIndicator(
+                            value: idx.isEmpty ? 0 : d / idx.length,
+                            strokeWidth: 4,
+                            backgroundColor: scheme.surfaceContainerHighest,
+                          ),
+                          Center(
+                            child: d == idx.length && idx.isNotEmpty
+                                ? Icon(Icons.check, color: scheme.primary)
+                                : Text('${mi + 1}',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w700)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(m.title,
+                              style: const TextStyle(
+                                  fontSize: 17, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(m.blurb, style: const TextStyle(fontSize: 14)),
+                          const SizedBox(height: 4),
+                          Text(status,
+                              style: TextStyle(
+                                  fontSize: 13, color: scheme.onSurfaceVariant)),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right),
                   ],
                 ),
               ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(Icons.bolt, size: 18, color: scheme.primary),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text('Try this: ${lessons[i].tryThis}',
-                        style: const TextStyle(fontStyle: FontStyle.italic)),
-                  ),
-                ],
-              ),
-            ]),
-      ],
-    ], quizTab: 8);
+            ),
+          );
+        }),
+    ]);
   }
 
   @override

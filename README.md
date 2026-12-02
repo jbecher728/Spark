@@ -10,7 +10,7 @@ Ideas never repeat until you've seen the whole set. Star ideas to save them. Eve
 
 ## Off-Market tab
 
-A 12-week program for building a sober, social life worth joining: daily foundations, weekly regulars, an honest profile and low-pressure invitations. It has checklists, a weekly scorecard, matched videos, and Spark buttons that pull ideas fitting each section. Edit `lib/program_content.dart` to change it.
+A 12-week program for building a sober, social life worth joining: daily foundations, weekly regulars, an honest profile and low-pressure invitations. It has checklists, a weekly scorecard, matched videos, and Spark buttons that pull ideas fitting each section. The Course tab has 8 modules (Relationships, Reading people, From texting to real life, Conversation, Friendship and belonging, Confidence and mindset, Boundaries and conflict, Discipline and direction), each with lessons and a quiz. Edit `lib/program_content.dart`, `lib/course_content.dart` and `lib/quiz_content.dart` to change it. Add new lessons at the end of the list so saved progress stays correct.
 
 ## Builds
 
