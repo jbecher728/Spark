@@ -687,7 +687,9 @@ class _ProgramPageState extends State<ProgramPage> {
         ? '101 · The basics'
         : p == '102'
             ? '102 · Going deeper'
-            : 'Bonus';
+            : p == '103'
+                ? '103 · Next level'
+                : 'Bonus';
     return _page([
       Text(courseName,
           style: Theme.of(context)

@@ -116,6 +116,39 @@ const lessons = [
           'It shows in how your friends talk about you and how you treat people who can do nothing for you.',
       'Do one useful thing for someone at a regular this week without being asked.'),
 
+  // ---------- 103: next level ----------
+  Lesson('103', 'Steady presence',
+      'Grounded confidence looks like calm, direction and decisiveness: you know what you are doing this week, you make plans, and you stay steady when things go sideways.',
+      'People feel at ease around someone who is not easily rattled. That steadiness comes from having a purpose you are working toward, a routine that holds, '
+          'and the habit of making decisions instead of waiting to be told. In social settings it shows as suggesting the plan, slowing down when you speak, '
+          'and staying kind under pressure. It is not dominance or coldness; it is being someone others can lean on.',
+      'This week, be the one who suggests a specific plan to your friends, and follow through.'),
+  Lesson('103', 'Your inner game',
+      'Your inner game is how you talk to yourself before, during and after social moments. Treat a no as information, not a verdict on you.',
+      'Most nerves come from making one conversation mean too much. Shift the goal from "she has to like me" to "I want to find out if we click." '
+          'Then any answer teaches you something. Notice harsh self-talk after a miss and replace it with what you would tell a friend: '
+          'you put yourself out there, here is what to try next time. Keep going to your regulars; repetition shrinks the fear faster than any pep talk.',
+      'After your next awkward moment, write one kind, honest sentence about it and one thing to try next time.'),
+  Lesson('103', 'A profile that shows your real life',
+      'Use a clear, smiling, recent photo, then show what you actually do: friends, projects, outdoors, causes. A short bio says where, what and 2–3 interests.',
+      'Photos do most of the work. Lead with a well-lit face shot with no sunglasses or hat, then add photos of you doing things, ideally with other people. '
+          'Avoid group shots where it is hard to tell which one is you, and anything staged. Keep the bio short, specific and warm; '
+          'one detail ("restoring an old truck", "learning to cook Thai") starts more conversations than a list of adjectives.',
+      'Swap your weakest profile photo for one of you doing something you love.'),
+  Lesson('103', 'From friends to more',
+      'If you want more than friendship, change one thing: make a clear, one-on-one plan that feels like a date, and let her see your interest.',
+      'Friendships stay friendships when nothing signals a change: group hangouts, vague texts, never any flirting. '
+          'To move toward romance, invite her to something one-on-one in the evening or with a little intention behind it, like dinner or a drive to see the lights. '
+          'Be warm and a little playful, and at some point say it plainly: "I like spending time with you, and I\'d like to take you on a real date." '
+          'Respect her answer either way. A kind, clear question protects the friendship far better than years of hinting.',
+      'If there is someone you are unsure about, plan one clearly date-like invitation to ask her to.'),
+  Lesson('103', 'Being a great partner',
+      'Once you are dating, the basics matter most: pay attention, keep your word, talk openly about what you each want, and always check in rather than assume.',
+      'Closeness grows from trust. Notice what she enjoys and remember it, show up when you said you would, and talk about expectations early instead of guessing. '
+          'With physical closeness, go at a pace you are both comfortable with, ask and listen, and treat her comfort as more important than any plan. '
+          'Good partners keep growing on their own too: your habits, friends and goals still matter once you are together.',
+      'Think of one way you can show more attention to someone you care about this week.'),
+
   // ---------- bonus ----------
   Lesson('Bonus', 'Owning your day',
       'Decide the night before: wake time, your 3 most important tasks, and when you will train. Do the hardest task first.',
