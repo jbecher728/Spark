@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ideas.dart';
 import 'program.dart';
+import 'scroll_tabs.dart';
 import 'splash.dart';
 
 void main() => runApp(const SparkApp());
@@ -135,6 +136,8 @@ class _HomePageState extends State<HomePage> {
   final _byId = {for (final i in allIdeas) i.id: i};
   SharedPreferences? _prefs;
 
+  final _modeScroll = ScrollController();
+  final _filterScroll = ScrollController();
   Mode _mode = Mode.surprise;
   String _filter = 'All'; // life area or prompt type
   Idea? _current;
@@ -266,7 +269,10 @@ class _HomePageState extends State<HomePage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SingleChildScrollView(
+                  ArrowScroller(
+                    controller: _modeScroll,
+                    child: SingleChildScrollView(
+                    controller: _modeScroll,
                     scrollDirection: Axis.horizontal,
                     child: SegmentedButton<Mode>(
                       showSelectedIcon: false,
@@ -278,11 +284,15 @@ class _HomePageState extends State<HomePage> {
                       onSelectionChanged: (s) => _setMode(s.first),
                     ),
                   ),
+                  ),
                   if (filters.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     SizedBox(
                       height: 40,
-                      child: ListView(
+                      child: ArrowScroller(
+                        controller: _filterScroll,
+                        child: ListView(
+                        controller: _filterScroll,
                         scrollDirection: Axis.horizontal,
                         children: [
                           for (final f in ['All', ...filters])
@@ -295,6 +305,7 @@ class _HomePageState extends State<HomePage> {
                               ),
                             ),
                         ],
+                      ),
                       ),
                     ),
                   ],

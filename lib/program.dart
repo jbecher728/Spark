@@ -12,6 +12,7 @@ import 'course_content.dart';
 import 'program_content.dart';
 import 'quiz.dart';
 import 'quiz_content.dart';
+import 'scroll_tabs.dart';
 
 /// Shows a random Spark idea from [where] in a bottom sheet, with Copy and Another.
 void showSparkSheet(BuildContext context, String title, bool Function(Idea) where) {
@@ -778,11 +779,7 @@ class _ProgramPageState extends State<ProgramPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Off-Market Life'),
-          bottom: TabBar(
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            tabs: [for (final t in _tabs) Tab(text: t)],
-          ),
+          bottom: const FolderTabBar(tabs: _tabs),
         ),
         body: _p == null
             ? const Center(child: CircularProgressIndicator())
