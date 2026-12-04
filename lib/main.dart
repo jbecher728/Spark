@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'ideas.dart';
+import 'other_apps.dart';
 import 'program.dart';
 import 'scroll_tabs.dart';
 import 'splash.dart';
@@ -469,6 +470,7 @@ class _HomePageState extends State<HomePage> {
           'Everything stays on this device. No account, no tracking.\n\n'
           '${allIdeas.length} ideas in total.',
         ),
+            const OtherAppsSection(currentId: 'spark'),
             StatefulBuilder(
               builder: (ctx, setD) => SwitchListTile(
                 contentPadding: EdgeInsets.zero,
