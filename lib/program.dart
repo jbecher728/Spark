@@ -316,7 +316,7 @@ class _ProgramPageState extends State<ProgramPage> {
     final scheme = Theme.of(context).colorScheme;
     return _page([
       _para('Four answers per question; the wrong ones are usually the opposite of the right one. Each quiz can be taken once a day. Questions and answers shuffle every time, and every score is saved so you can compare.'),
-      for (final q in quizSets)
+      for (final q in quizSets.where((q) => !q.id.startsWith('r_')))
         Builder(builder: (ctx) {
           final hist = quizHistory(_p, q.id);
           final n = q.questions.length;
@@ -681,8 +681,9 @@ class _ProgramPageState extends State<ProgramPage> {
   Widget _course() {
     final done = _set(lessonsDoneKey);
     final scheme = Theme.of(context).colorScheme;
-    final total = lessons.length;
-    final finished = [for (var i = 0; i < total; i++) '$i'].where(done.contains).length;
+    final mine = [for (final m in modules) ...lessonIndexes(m)];
+    final total = mine.length;
+    final finished = mine.where((i) => done.contains('$i')).length;
     return _page([
       Text(courseName,
           style: Theme.of(context)
