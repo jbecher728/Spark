@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'ideas.dart';
 import 'other_apps.dart';
 import 'program.dart';
+import 'repair.dart';
 import 'reset.dart';
 import 'scroll_tabs.dart';
 import 'splash.dart';
@@ -65,7 +66,7 @@ class _RootState extends State<Root> {
   }
 }
 
-/// Bottom navigation: random Ideas, the People program, and Reset.
+/// Bottom navigation: random Ideas, the People program, Reset and Repair.
 class MainNav extends StatefulWidget {
   const MainNav({super.key});
   @override
@@ -79,7 +80,7 @@ class _MainNavState extends State<MainNav> {
   void initState() {
     super.initState();
     SharedPreferences.getInstance().then((p) {
-      final i = (p.getInt('nav') ?? 0).clamp(0, 2);
+      final i = (p.getInt('nav') ?? 0).clamp(0, 3);
       if (mounted && i != _index) setState(() => _index = i);
     });
   }
@@ -89,7 +90,7 @@ class _MainNavState extends State<MainNav> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [HomePage(), ProgramPage(), ResetPage()],
+        children: const [HomePage(), ProgramPage(), ResetPage(), RepairPage()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -110,6 +111,10 @@ class _MainNavState extends State<MainNav> {
               icon: Icon(Icons.restart_alt),
               selectedIcon: Icon(Icons.restart_alt),
               label: 'Reset'),
+          NavigationDestination(
+              icon: Icon(Icons.healing_outlined),
+              selectedIcon: Icon(Icons.healing),
+              label: 'Repair'),
         ],
       ),
     );
@@ -471,6 +476,7 @@ class _HomePageState extends State<HomePage> {
           '• Grow: small actions across the six areas of life.\n'
           '• Create: projects, writing, conversation starters, things to try and plans to invite people to.\n\n'
           'The People tab holds a 12-week program for building a social life worth joining, with Spark buttons that pull matching ideas.\n\n'
+          'The Repair tab helps you repair a relationship: a 6-module course, conversation scripts, an 8-step way through disagreements, reconnection and trust plans, and a weekly relationship check.\n\n'
           'The Reset tab holds a daily routine with streaks and a night audit, a 6-module Reset course with quizzes, step-by-step reset plans and honest check-ups.\n\n'
           'Ideas never repeat until you have seen the whole set.\n\n'
           'Everything stays on this device. No account, no tracking.\n\n'

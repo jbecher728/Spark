@@ -414,7 +414,7 @@ class _ResetPageState extends State<ResetPage> {
                 borderRadius: BorderRadius.circular(4)),
           ], onTap: () async {
             await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => _PlanPage(plan: plan, prefs: _p!)));
+                builder: (_) => PlanPage(plan: plan, prefs: _p!)));
             setState(() {});
           });
         }),
@@ -464,7 +464,13 @@ class _ResetPageState extends State<ResetPage> {
         FilledButton.tonalIcon(
           onPressed: () async {
             await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => _LifeCheckPage(prefs: _p!)));
+                builder: (_) => RatingCheckPage(
+                    prefs: _p!,
+                    title: 'Life check',
+                    intro: '1 = needs real work, 5 = solid. Be honest; nobody sees this but you.',
+                    items: lifeCheck,
+                    tips: lifeCheckTips,
+                    histKey: 'reset_life_hist')));
             setState(() {});
           },
           icon: const Icon(Icons.fact_check_outlined),
@@ -532,7 +538,7 @@ class _ResetPageState extends State<ResetPage> {
 
   Widget _quizTab() {
     final scheme = Theme.of(context).colorScheme;
-    final sets = quizSets.where((q) => q.id.startsWith('r_')).toList();
+    final sets = quizSets.where((q) => q.id.startsWith('r_') && !q.id.startsWith('rp_')).toList();
     return _page([
       const Padding(
         padding: EdgeInsets.symmetric(vertical: 4),
@@ -600,15 +606,15 @@ class _ResetPageState extends State<ResetPage> {
 
 // ---------- Plan page ----------
 
-class _PlanPage extends StatefulWidget {
+class PlanPage extends StatefulWidget {
   final ResetPlan plan;
   final SharedPreferences prefs;
-  const _PlanPage({required this.plan, required this.prefs});
+  const PlanPage({super.key, required this.plan, required this.prefs});
   @override
-  State<_PlanPage> createState() => _PlanPageState();
+  State<PlanPage> createState() => _PlanPageState();
 }
 
-class _PlanPageState extends State<_PlanPage> {
+class _PlanPageState extends State<PlanPage> {
   String get _key => 'reset_plan_${widget.plan.id}';
   Set<String> get _done => (widget.prefs.getStringList(_key) ?? []).toSet();
 
@@ -683,22 +689,37 @@ class _PlanPageState extends State<_PlanPage> {
 
 // ---------- Life check ----------
 
-class _LifeCheckPage extends StatefulWidget {
+/// A 1–5 rating check with saved history (used by Reset and Repair).
+class RatingCheckPage extends StatefulWidget {
   final SharedPreferences prefs;
-  const _LifeCheckPage({required this.prefs});
+  final String title;
+  final String intro;
+  final List<List<String>> items; // [name, description]
+  final Map<String, String> tips;
+  final String histKey;
+  const RatingCheckPage(
+      {super.key,
+      required this.prefs,
+      required this.title,
+      required this.intro,
+      required this.items,
+      required this.tips,
+      required this.histKey});
   @override
-  State<_LifeCheckPage> createState() => _LifeCheckPageState();
+  State<RatingCheckPage> createState() => _RatingCheckPageState();
 }
 
-class _LifeCheckPageState extends State<_LifeCheckPage> {
-  final _scores = List<int?>.filled(lifeCheck.length, null);
+class _RatingCheckPageState extends State<RatingCheckPage> {
+  late final _scores = List<int?>.filled(widget.items.length, null);
+  List<List<String>> get lifeCheck => widget.items;
+  Map<String, String> get lifeCheckTips => widget.tips;
   bool _saved = false;
 
   void _save() {
     final total = _scores.fold<int>(0, (a, b) => a + (b ?? 0));
-    final hist = widget.prefs.getStringList('reset_life_hist') ?? [];
+    final hist = widget.prefs.getStringList(widget.histKey) ?? [];
     hist.add('${DateTime.now().toIso8601String()}|$total|${lifeCheck.length * 5}');
-    widget.prefs.setStringList('reset_life_hist', hist);
+    widget.prefs.setStringList(widget.histKey, hist);
     setState(() => _saved = true);
   }
 
@@ -711,15 +732,15 @@ class _LifeCheckPageState extends State<_LifeCheckPage> {
       ..sort((a, b) => (_scores[a] ?? 9).compareTo(_scores[b] ?? 9));
     final lowest = order.take(2).toList();
     return Scaffold(
-      appBar: AppBar(title: const Text('Life check')),
+      appBar: AppBar(title: Text(widget.title)),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
             children: [
-              const Text('1 = needs real work, 5 = solid. Be honest; nobody sees this but you.',
-                  style: TextStyle(fontSize: 16, height: 1.45)),
+              Text(widget.intro,
+                  style: const TextStyle(fontSize: 16, height: 1.45)),
               for (var i = 0; i < lifeCheck.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
@@ -770,7 +791,7 @@ class _LifeCheckPageState extends State<_LifeCheckPage> {
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onPrimaryContainer)),
                         const SizedBox(height: 8),
-                        Text('Start with your two lowest areas:',
+                        Text('Start with your two lowest:',
                             style: TextStyle(color: scheme.onPrimaryContainer)),
                         for (final i in lowest)
                           Padding(
