@@ -106,7 +106,7 @@ class _ProgramPageState extends State<ProgramPage> {
   static const _tabs = [
     'Start',
     'Foundations',
-    'Social',
+    'Regulars',
     'Visibility',
     'Invitations',
     '12 weeks',
@@ -779,7 +779,7 @@ class _ProgramPageState extends State<ProgramPage> {
       length: _tabs.length,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Off-Market Life'),
+          title: const Text('Social'),
           bottom: const FolderTabBar(tabs: _tabs),
         ),
         body: _p == null

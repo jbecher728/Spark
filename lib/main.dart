@@ -65,7 +65,7 @@ class _RootState extends State<Root> {
   }
 }
 
-/// Bottom navigation: random Ideas, and the Off-Market Life program.
+/// Bottom navigation: random Ideas, the Social program, and Reset.
 class MainNav extends StatefulWidget {
   const MainNav({super.key});
   @override
@@ -105,7 +105,7 @@ class _MainNavState extends State<MainNav> {
           NavigationDestination(
               icon: Icon(Icons.flag_outlined),
               selectedIcon: Icon(Icons.flag),
-              label: 'Off-Market'),
+              label: 'Social'),
           NavigationDestination(
               icon: Icon(Icons.restart_alt),
               selectedIcon: Icon(Icons.restart_alt),
@@ -470,7 +470,7 @@ class _HomePageState extends State<HomePage> {
           '• Hooks: open-loop lines that start a story or post and hold attention until you pay it off. Always pay it off.\n'
           '• Grow: small actions across the six areas of life.\n'
           '• Create: projects, writing, conversation starters, things to try and plans to invite people to.\n\n'
-          'The Off-Market tab holds a 12-week program for building a social life worth joining, with Spark buttons that pull matching ideas.\n\n'
+          'The Social tab holds a 12-week program for building a social life worth joining, with Spark buttons that pull matching ideas.\n\n'
           'The Reset tab holds a daily routine with streaks and a night audit, a 6-module Reset course with quizzes, step-by-step reset plans and honest check-ups.\n\n'
           'Ideas never repeat until you have seen the whole set.\n\n'
           'Everything stays on this device. No account, no tracking.\n\n'
