@@ -1,4 +1,4 @@
-// Social course. Every lesson is original.
+// People course. Every lesson is original.
 // Each lesson: a short version, a longer "Explain" version, and one thing to try.
 
 /// A worked example: a weaker and a stronger version, with a note.
@@ -31,7 +31,7 @@ class Module {
   const Module(this.id, this.title, this.blurb, this.parts, this.quizId);
 }
 
-const courseName = 'The Social Course';
+const courseName = 'The People Course';
 const courseIntro =
     'Short lessons on people, dating, friendship, confidence and discipline, built '
     'for a sober, honest life. Read one a day, try the action, tick it off, and '

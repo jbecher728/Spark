@@ -1,4 +1,4 @@
-// Content for the Social program. Every line is original.
+// Content for the People program. Every line is original.
 
 class Why {
   final String title;

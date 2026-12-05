@@ -1,4 +1,4 @@
-// Quiz questions for the Social program. Each question has one correct
+// Quiz questions for the People program. Each question has one correct
 // answer and three wrong ones, usually the opposite or a common mistake.
 
 class QuizQ {
@@ -12,7 +12,7 @@ class QuizQ {
 class QuizSet {
   final String id;
   final String title;
-  final int tab; // index of the matching Social tab
+  final int tab; // index of the matching People tab
   final List<QuizQ> questions;
   const QuizSet(this.id, this.title, this.tab, this.questions);
 }
