@@ -9,6 +9,7 @@ import 'other_apps.dart';
 import 'program.dart';
 import 'repair.dart';
 import 'reset.dart';
+import 'speak.dart';
 import 'scroll_tabs.dart';
 import 'splash.dart';
 
@@ -66,7 +67,7 @@ class _RootState extends State<Root> {
   }
 }
 
-/// Bottom navigation: random Ideas, the People program, Reset and Repair.
+/// Bottom navigation: random Ideas, the People program, Reset, Repair and Speak.
 class MainNav extends StatefulWidget {
   const MainNav({super.key});
   @override
@@ -80,7 +81,7 @@ class _MainNavState extends State<MainNav> {
   void initState() {
     super.initState();
     SharedPreferences.getInstance().then((p) {
-      final i = (p.getInt('nav') ?? 0).clamp(0, 3);
+      final i = (p.getInt('nav') ?? 0).clamp(0, 4);
       if (mounted && i != _index) setState(() => _index = i);
     });
   }
@@ -90,7 +91,7 @@ class _MainNavState extends State<MainNav> {
     return Scaffold(
       body: IndexedStack(
         index: _index,
-        children: const [HomePage(), ProgramPage(), ResetPage(), RepairPage()],
+        children: const [HomePage(), ProgramPage(), ResetPage(), RepairPage(), SpeakPage()],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -115,6 +116,10 @@ class _MainNavState extends State<MainNav> {
               icon: Icon(Icons.healing_outlined),
               selectedIcon: Icon(Icons.healing),
               label: 'Repair'),
+          NavigationDestination(
+              icon: Icon(Icons.record_voice_over_outlined),
+              selectedIcon: Icon(Icons.record_voice_over),
+              label: 'Speak'),
         ],
       ),
     );
@@ -477,6 +482,7 @@ class _HomePageState extends State<HomePage> {
           '• Create: projects, writing, conversation starters, things to try and plans to invite people to.\n\n'
           'The People tab holds a 12-week program for building a social life worth joining, with Spark buttons that pull matching ideas.\n\n'
           'The Repair tab helps you repair a relationship: a 6-module course, conversation scripts, an 8-step way through disagreements, reconnection and trust plans, and a weekly relationship check.\n\n'
+          'The Speak tab trains articulation: a 4-module course, daily drills with tongue twisters, timed one-minute talks with a filler-word counter, a word of the day and a word quiz.\n\n'
           'The Reset tab holds a daily routine with streaks and a night audit, a 6-module Reset course with quizzes, step-by-step reset plans and honest check-ups.\n\n'
           'Ideas never repeat until you have seen the whole set.\n\n'
           'Everything stays on this device. No account, no tracking.\n\n'
