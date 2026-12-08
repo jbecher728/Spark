@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'ideas.dart';
 import 'other_apps.dart';
 import 'program.dart';
+import 'progress.dart';
 import 'repair.dart';
 import 'reset.dart';
 import 'speak.dart';
@@ -269,6 +270,7 @@ class _HomePageState extends State<HomePage> {
             ),
             onPressed: _openFavs,
           ),
+          progressAction(context),
           IconButton(
             tooltip: 'About',
             icon: const Icon(Icons.info_outline),
@@ -476,15 +478,13 @@ class _HomePageState extends State<HomePage> {
         content: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Text(
-          'Random ideas in three kinds:\n\n'
-          '• Hooks: open-loop lines that start a story or post and hold attention until you pay it off. Always pay it off.\n'
-          '• Grow: small actions across the six areas of life.\n'
-          '• Create: projects, writing, conversation starters, things to try and plans to invite people to.\n\n'
-          'The People tab holds a 12-week program for building a social life worth joining, with Spark buttons that pull matching ideas.\n\n'
-          'The Repair tab helps you repair a relationship: a 6-module course, conversation scripts, an 8-step way through disagreements, reconnection and trust plans, and a weekly relationship check.\n\n'
-          'The Speak tab trains articulation: a 4-module course, daily drills with tongue twisters, timed one-minute talks with a filler-word counter, a word of the day and a word quiz.\n\n'
-          'The Reset tab holds a daily routine with streaks and a night audit, a 6-module Reset course with quizzes, step-by-step reset plans and honest check-ups.\n\n'
-          'Ideas never repeat until you have seen the whole set.\n\n'
+          'Five sections, each in the bar at the bottom:\n\n'
+          '• Ideas: random hooks, small self-improvement actions and creative prompts. Ideas never repeat until you have seen the whole set.\n'
+          '• People: a 12-week plan for a social life worth joining, plus a course.\n'
+          '• Reset: a daily routine, reset plans and a discipline course.\n'
+          '• Repair: scripts, steps and a course for repairing relationships.\n'
+          '• Speak: drills, timed talks and a course for speaking clearly.\n\n'
+          'Each section ends with a Test tab: honest self-checks and quizzes. Tap the chart icon at the top to see your progress over time.\n\n'
           'Everything stays on this device. No account, no tracking.\n\n'
           '${allIdeas.length} ideas in total.',
         ),

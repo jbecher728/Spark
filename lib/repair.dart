@@ -7,14 +7,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'course.dart';
 import 'course_content.dart';
+import 'progress.dart';
 import 'quiz.dart';
 import 'quiz_content.dart';
 import 'repair_content.dart';
-import 'reset.dart' show PlanPage, RatingCheckPage;
+import 'reset.dart' show PlanPage;
 import 'reset_content.dart' show ResetPlan;
 import 'scroll_tabs.dart';
 
-const _checkKey = 'repair_check_hist';
 const _milestoneKey = 'repair_milestones';
 const _triggerKey = 'repair_triggers';
 
@@ -36,8 +36,7 @@ class _RepairPageState extends State<RepairPage> {
     'Steps',
     'Reconnect',
     'Trust',
-    'Check-in',
-    'Quiz',
+    'Test',
   ];
 
   @override
@@ -389,61 +388,11 @@ class _RepairPageState extends State<RepairPage> {
 
   // ---------- Check-in ----------
 
-  Widget _checkinTab() {
+  List<Widget> _checkinExtras() {
     final scheme = Theme.of(context).colorScheme;
-    final hist = _p?.getStringList(_checkKey) ?? [];
     final done = _set(_milestoneKey);
     final maps = _p?.getStringList(_triggerKey) ?? [];
-    return _page([
-      _para(
-          'Track progress week by week. Take the relationship check each week (on your own, or each of you separately) and watch the trend.'),
-      _card([
-        const Text('Relationship check',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text('${relationshipCheck.length} areas, rated 1 to 5: feeling heard, trust, fair fights, repair, appreciation, closeness, time, fun, support and a shared future.'),
-        const SizedBox(height: 8),
-        if (hist.isNotEmpty)
-          for (final (i, h) in hist.reversed.take(8).indexed)
-            Builder(builder: (_) {
-              final parts = h.split('|');
-              final date = DateTime.tryParse(parts[0]);
-              final score = int.parse(parts[1]);
-              final all = hist.reversed.toList();
-              final prev = i + 1 < all.length ? int.parse(all[i + 1].split('|')[1]) : null;
-              final diff = prev == null ? '' : '  (${score - prev >= 0 ? '+' : ''}${score - prev})';
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(children: [
-                  Expanded(
-                      child: Text(date == null
-                          ? ''
-                          : '${date.month}/${date.day}/${date.year}')),
-                  Text('$score/${parts[2]}$diff',
-                      style: TextStyle(
-                          fontWeight: FontWeight.w600,
-                          color: i == 0 ? scheme.primary : null)),
-                ]),
-              );
-            }),
-        const SizedBox(height: 8),
-        FilledButton.tonalIcon(
-          onPressed: () async {
-            await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => RatingCheckPage(
-                    prefs: _p!,
-                    title: 'Relationship check',
-                    intro:
-                        '1 = needs real work, 5 = strong. Think about the last week, not the best or worst moment.',
-                    items: relationshipCheck,
-                    tips: relationshipTips,
-                    histKey: _checkKey)));
-            setState(() {});
-          },
-          icon: const Icon(Icons.favorite_outline),
-          label: Text(hist.isEmpty ? 'Take the check' : 'Take this week’s check'),
-        ),
-      ]),
+    return [
       _heading('Milestones  ·  ${done.length} of ${milestones.length}'),
       _card([
         for (var i = 0; i < milestones.length; i++)
@@ -518,7 +467,7 @@ class _RepairPageState extends State<RepairPage> {
             ),
           ),
       ]),
-    ]);
+    ];
   }
 
   // ---------- Quiz ----------
@@ -527,6 +476,8 @@ class _RepairPageState extends State<RepairPage> {
     final scheme = Theme.of(context).colorScheme;
     final sets = quizSets.where((q) => q.id.startsWith('rp_')).toList();
     return _page([
+      ...selfCheckBlock(context, 'Repair', _p!, () => setState(() {}),
+          extra: _checkinExtras()),
       _para(
           'One quiz per Repair module. Four answers per question, once a day, and every score is saved so you can compare.'),
       for (final q in sets)
@@ -566,6 +517,7 @@ class _RepairPageState extends State<RepairPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Repair'),
+          actions: [progressAction(context, onReturn: () => setState(() {}))],
           bottom: const FolderTabBar(tabs: _tabs),
         ),
         body: _p == null
@@ -576,7 +528,6 @@ class _RepairPageState extends State<RepairPage> {
                 _stepsTab(),
                 _reconnectTab(),
                 _trustTab(),
-                _checkinTab(),
                 _quizTab(),
               ]),
       ),

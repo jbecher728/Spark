@@ -9,6 +9,7 @@ import 'course.dart';
 import 'course_content.dart';
 import 'ideas.dart';
 import 'program.dart' show showSparkSheet;
+import 'progress.dart';
 import 'quiz.dart';
 import 'quiz_content.dart';
 import 'reset_content.dart';
@@ -36,7 +37,7 @@ class _ResetPageState extends State<ResetPage> {
   final _audit = List.generate(3, (_) => TextEditingController());
   String _auditDay = '';
 
-  static const _tabs = ['Today', 'Course', 'Plans', 'Check-ups', 'Quiz'];
+  static const _tabs = ['Today', 'Course', 'Plans', 'Test'];
 
   @override
   void initState() {
@@ -315,6 +316,7 @@ class _ResetPageState extends State<ResetPage> {
         icon: const Icon(Icons.bolt),
         label: const Text('Spark me a small win'),
       ),
+      ..._honest(),
     ]);
   }
 
@@ -423,80 +425,36 @@ class _ResetPageState extends State<ResetPage> {
 
   // ---------- Check-ups ----------
 
-  Widget _checkupsTab() {
-    final scheme = Theme.of(context).colorScheme;
-    final life = _p?.getStringList('reset_life_hist') ?? [];
+  Widget _energyCard() {
     final energy = _p?.getStringList('reset_energy_hist') ?? [];
-    String lifeLine() {
-      if (life.isEmpty) return '${lifeCheck.length} areas · not taken yet';
-      final last = life.last.split('|');
-      var s = 'Last ${last[1]}/${last[2]}';
-      if (life.length > 1) {
-        final prev = int.parse(life[life.length - 2].split('|')[1]);
-        final ch = int.parse(last[1]) - prev;
-        s += ' · ${ch >= 0 ? '+' : ''}$ch since the time before';
-      }
-      return '$s · ${life.length} check${life.length == 1 ? '' : 's'}';
-    }
-
-    String energyLine() {
-      if (energy.isEmpty) return '${energyCheck.length} questions · not taken yet';
-      final last = energy.last.split('|');
-      return 'Last: ${last[1]} of ${energyCheck.length} signs · ${energy.length} check${energy.length == 1 ? '' : 's'}';
-    }
-
-    return _page([
-      const Padding(
-        padding: EdgeInsets.symmetric(vertical: 4),
-        child: Text(
-            'Honest self-checks. Scores are saved on this device so you can compare over time. They are reflection tools, not a diagnosis.',
-            style: TextStyle(fontSize: 16, height: 1.45)),
+    final line = energy.isEmpty
+        ? '${energyCheck.length} questions · not taken yet'
+        : 'Last: ${energy.last.split('|')[1]} of ${energyCheck.length} signs · ${energy.length} check${energy.length == 1 ? '' : 's'}';
+    return _card([
+      const Text('Energy check',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      const Text(
+          'Seven signs that you might be running on empty rather than being lazy. Lower is better.'),
+      const SizedBox(height: 6),
+      Text(line, style: Theme.of(context).textTheme.bodySmall),
+      const SizedBox(height: 8),
+      FilledButton.tonalIcon(
+        onPressed: () async {
+          await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => _EnergyCheckPage(prefs: _p!)));
+          setState(() {});
+        },
+        icon: const Icon(Icons.battery_charging_full),
+        label: Text(energy.isEmpty ? 'Take the energy check' : 'Take it again'),
       ),
-      _card([
-        const Text('Life check',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        const Text(
-            'Rate eleven areas from 1 to 5: sleep, body, food, money, work, home, friends, support, mood, direction and life admin. Do it every month or so.'),
-        const SizedBox(height: 6),
-        Text(lifeLine(), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
-        FilledButton.tonalIcon(
-          onPressed: () async {
-            await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => RatingCheckPage(
-                    prefs: _p!,
-                    title: 'Life check',
-                    intro: '1 = needs real work, 5 = solid. Be honest; nobody sees this but you.',
-                    items: lifeCheck,
-                    tips: lifeCheckTips,
-                    histKey: 'reset_life_hist')));
-            setState(() {});
-          },
-          icon: const Icon(Icons.fact_check_outlined),
-          label: Text(life.isEmpty ? 'Take the life check' : 'Take it again'),
-        ),
-      ]),
-      _card([
-        const Text('Energy check',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        const Text(
-            'Seven signs that you might be running on empty rather than being lazy.'),
-        const SizedBox(height: 6),
-        Text(energyLine(), style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 8),
-        FilledButton.tonalIcon(
-          onPressed: () async {
-            await Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => _EnergyCheckPage(prefs: _p!)));
-            setState(() {});
-          },
-          icon: const Icon(Icons.battery_charging_full),
-          label: Text(energy.isEmpty ? 'Take the energy check' : 'Take it again'),
-        ),
-      ]),
-      _heading('Honest questions'),
+    ]);
+  }
+
+  List<Widget> _honest() {
+    final scheme = Theme.of(context).colorScheme;
+    return [
+      _heading('Honest question'),
       _card([
         Text(reflectionPrompts[_prompt],
             style: Theme.of(context)
@@ -531,7 +489,7 @@ class _ResetPageState extends State<ResetPage> {
       ]),
       Text('Read slowly and answer honestly, on paper or in your notes.',
           style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
-    ]);
+    ];
   }
 
   // ---------- Quiz ----------
@@ -540,6 +498,8 @@ class _ResetPageState extends State<ResetPage> {
     final scheme = Theme.of(context).colorScheme;
     final sets = quizSets.where((q) => q.id.startsWith('r_') && !q.id.startsWith('rp_')).toList();
     return _page([
+      ...selfCheckBlock(context, 'Reset', _p!, () => setState(() {}),
+          extra: [_energyCard()]),
       const Padding(
         padding: EdgeInsets.symmetric(vertical: 4),
         child: Text(
@@ -588,6 +548,7 @@ class _ResetPageState extends State<ResetPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Reset'),
+          actions: [progressAction(context, onReturn: () => setState(() {}))],
           bottom: const FolderTabBar(tabs: _tabs),
         ),
         body: _p == null
@@ -596,7 +557,6 @@ class _ResetPageState extends State<ResetPage> {
                 _todayTab(),
                 _courseTab(),
                 _plansTab(),
-                _checkupsTab(),
                 _quizTab(),
               ]),
       ),
@@ -714,11 +674,14 @@ class _RatingCheckPageState extends State<RatingCheckPage> {
   List<List<String>> get lifeCheck => widget.items;
   Map<String, String> get lifeCheckTips => widget.tips;
   bool _saved = false;
+  int? _prevTotal;
 
   void _save() {
     final total = _scores.fold<int>(0, (a, b) => a + (b ?? 0));
     final hist = widget.prefs.getStringList(widget.histKey) ?? [];
-    hist.add('${DateTime.now().toIso8601String()}|$total|${lifeCheck.length * 5}');
+    if (hist.isNotEmpty) _prevTotal = int.tryParse(hist.last.split('|')[1]);
+    hist.add(
+        '${DateTime.now().toIso8601String()}|$total|${lifeCheck.length * 5}|${_scores.map((x) => x ?? 0).join(',')}');
     widget.prefs.setStringList(widget.histKey, hist);
     setState(() => _saved = true);
   }
@@ -790,6 +753,14 @@ class _RatingCheckPageState extends State<RatingCheckPage> {
                             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.w700,
                                 color: scheme.onPrimaryContainer)),
+                        if (_prevTotal != null)
+                          Text(
+                              total == _prevTotal
+                                  ? 'Same as last time.'
+                                  : '${total > _prevTotal! ? 'Up' : 'Down'} ${(total - _prevTotal!).abs()} since last time.',
+                              style: TextStyle(
+                                  color: scheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w600)),
                         const SizedBox(height: 8),
                         Text('Start with your two lowest:',
                             style: TextStyle(color: scheme.onPrimaryContainer)),

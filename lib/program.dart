@@ -11,6 +11,7 @@ import 'course.dart';
 import 'course_content.dart';
 import 'program_content.dart';
 import 'quiz.dart';
+import 'progress.dart';
 import 'quiz_content.dart';
 import 'scroll_tabs.dart';
 
@@ -109,11 +110,9 @@ class _ProgramPageState extends State<ProgramPage> {
     'Social',
     'Visibility',
     'Invitations',
-    '12 weeks',
-    'Scorecard',
-    'Videos',
-    'Course',
-    'Quiz',
+    'Track',
+    'Learn',
+    'Test',
   ];
 
   @override
@@ -315,6 +314,7 @@ class _ProgramPageState extends State<ProgramPage> {
   Widget _quizzes() {
     final scheme = Theme.of(context).colorScheme;
     return _page([
+      ...selfCheckBlock(context, 'People', _p!, () => setState(() {})),
       _para('Four answers per question; the wrong ones are usually the opposite of the right one. Each quiz can be taken once a day. Questions and answers shuffle every time, and every score is saved so you can compare.'),
       for (final q in quizSets.where((q) => !q.id.startsWith('r_') && !q.id.startsWith('rp_') && !q.id.startsWith('sp_')))
         Builder(builder: (ctx) {
@@ -564,7 +564,7 @@ class _ProgramPageState extends State<ProgramPage> {
         _list(conductRules),
       ], quizTab: 4);
 
-  Widget _roadmap() => _page([
+  List<Widget> _roadmap() => [
         _para('Three phases: build the base, get known, then start inviting.'),
         for (var pi = 0; pi < phases.length; pi++) ...[
           _heading(phases[pi].name),
@@ -572,11 +572,11 @@ class _ProgramPageState extends State<ProgramPage> {
             _check('prog_road', '${pi}_$si',
                 'Wk ${phases[pi].steps[si].week} · ${phases[pi].steps[si].text}'),
         ],
-      ], quizTab: 5);
+      ];
 
-  Widget _scorecard() {
+  List<Widget> _scorecard() {
     final data = _score(_week);
-    return _page([
+    return [
       _para('Fill this in every Sunday. Track effort, not outcomes: you control showing up, not who says yes.'),
       const SizedBox(height: 8),
       Wrap(
@@ -638,13 +638,13 @@ class _ProgramPageState extends State<ProgramPage> {
             border: OutlineInputBorder(), hintText: 'Notes for this week'),
         onChanged: (v) => _saveScore(_week, 'notes', v),
       ),
-    ], quizTab: 6);
+    ];
   }
 
-  Widget _videos() {
+  List<Widget> _videos() {
     final watched = _set('prog_vids');
     final scheme = Theme.of(context).colorScheme;
-    return _page([
+    return [
       _para('The free masterclasses from the email, matched to the week where each one helps. Watch them alongside the program, not instead of it.'),
       for (var i = 0; i < videos.length; i++)
         _card([
@@ -675,16 +675,16 @@ class _ProgramPageState extends State<ProgramPage> {
           ),
         ]),
       _why(const Why('About the "book a call" offer', [callNote])),
-    ], quizTab: 7);
+    ];
   }
 
-  Widget _course() {
+  List<Widget> _course() {
     final done = _set(lessonsDoneKey);
     final scheme = Theme.of(context).colorScheme;
     final mine = [for (final m in modules) ...lessonIndexes(m)];
     final total = mine.length;
     final finished = mine.where((i) => done.contains('$i')).length;
-    return _page([
+    return [
       Text(courseName,
           style: Theme.of(context)
               .textTheme
@@ -770,8 +770,24 @@ class _ProgramPageState extends State<ProgramPage> {
             ),
           );
         }),
-    ]);
+    ];
   }
+
+
+  Widget _track() => _page([
+        _heading('12-week roadmap'),
+        ..._roadmap(),
+        const SizedBox(height: 12),
+        _heading('Weekly scorecard'),
+        ..._scorecard(),
+      ]);
+
+  Widget _learn() => _page([
+        ..._course(),
+        const SizedBox(height: 12),
+        _heading('Videos'),
+        ..._videos(),
+      ]);
 
   @override
   Widget build(BuildContext context) {
@@ -780,6 +796,7 @@ class _ProgramPageState extends State<ProgramPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('People'),
+          actions: [progressAction(context, onReturn: () => setState(() {}))],
           bottom: const FolderTabBar(tabs: _tabs),
         ),
         body: _p == null
@@ -792,10 +809,8 @@ class _ProgramPageState extends State<ProgramPage> {
                     _social(),
                     _visibility(),
                     _invitations(),
-                    _roadmap(),
-                    _scorecard(),
-                    _videos(),
-                    _course(),
+                    _track(),
+                    _learn(),
                     _quizzes(),
                   ],
                 ),

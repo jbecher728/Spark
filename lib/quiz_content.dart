@@ -890,4 +890,14 @@ const quizSets = [
     QuizQ("Which is more specific?", "\"It took 50 minutes to go four miles.\"", ["\"Traffic was really bad.\"", "\"There was a lot of traffic.\"", "\"Traffic was the worst.\""], "Numbers and details make people see it."),
     QuizQ("Which verb is more precise than \"said\"?", "\"Admitted\"", ["\"Talked\"", "\"Went\"", "\"Did\""], "Specific verbs carry meaning."),
   ]),
+  QuizSet("m_doubts", "Doubts that hold you back", -1, [
+    QuizQ("What lasts longer than memorized lines?", "Who you are: your habits, standards and self-image", ["Better scripts", "Funnier openers", "Texting templates"], "Scripts are training wheels."),
+    QuizQ("Why are fixed traits like height a tempting excuse?", "You cannot change them, so they let you off the hook", ["They are the only thing that matters", "They prove dating is unfair", "They are easy to fix"], "Focus on what you can control."),
+    QuizQ("What helps most when you are busy?", "Attaching social time to things you already do", ["Waiting for a free month", "Quitting your job", "Going out every night for a week"], "One weekly regular adds up."),
+    QuizQ("Why do many attempts fail?", "They were short, inconsistent or built on tricks", ["Because some people are unlucky", "Because effort never works", "Because the right line was missing"], "Real change takes months."),
+    QuizQ("What should you track early on?", "Effort, not outcomes", ["Only dates", "Only matches", "Nothing until results come"], "Progress shows in effort first."),
+    QuizQ("If someone cares only about money, they are…", "Not the person you want", ["Everyone", "A reason to give up", "Proof you need to spend more"], "Character attracts the right people."),
+    QuizQ("What makes someone interesting fast?", "Curiosity and something they care about", ["A dramatic life story", "Expensive hobbies", "Talking mostly about themselves"], "Interesting people are interested people."),
+    QuizQ("Your life feels flat. What does it tell you?", "Add one new thing to learn or build", ["You are boring for good", "Hide it in conversation", "Pretend to be busy"], "It is useful information, not a verdict."),
+  ]),
 ];

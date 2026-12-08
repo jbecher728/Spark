@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'course.dart';
 import 'course_content.dart';
+import 'progress.dart';
 import 'quiz.dart';
 import 'quiz_content.dart';
 import 'scroll_tabs.dart';
@@ -54,7 +55,7 @@ class _SpeakPageState extends State<SpeakPage> {
   int _fillers = 0;
   int _spoken = 0;
 
-  static const _tabs = ['Course', 'Drills', 'Talk', 'Words', 'Quiz'];
+  static const _tabs = ['Course', 'Drills', 'Talk', 'Words', 'Test'];
 
   @override
   void initState() {
@@ -631,6 +632,7 @@ class _SpeakPageState extends State<SpeakPage> {
     final scheme = Theme.of(context).colorScheme;
     final sets = quizSets.where((q) => q.id.startsWith('sp_')).toList();
     return _page([
+      ...selfCheckBlock(context, 'Speak', _p!, () => setState(() {})),
       _para(
           'One quiz per Speak module. Four answers per question, once a day, and every score is saved. For vocabulary practice any time, use the word quiz on the Words tab.'),
       for (final q in sets)
@@ -670,6 +672,7 @@ class _SpeakPageState extends State<SpeakPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Speak'),
+          actions: [progressAction(context, onReturn: () => setState(() {}))],
           bottom: const FolderTabBar(tabs: _tabs),
         ),
         body: _p == null

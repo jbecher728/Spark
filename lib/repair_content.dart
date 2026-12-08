@@ -187,7 +187,7 @@ const reconnectPlans = [
       'Each say what you need this week',
       'Plan something to look forward to',
       'End with one more appreciation',
-      'Rate the week on the Check-in tab',
+      'Rate the week with the relationship check on the Test tab',
     ]),
   ]),
   ResetPlan('rp_distance', 'Long-distance connection week',
