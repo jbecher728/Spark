@@ -17,6 +17,8 @@ import 'scroll_tabs.dart';
 
 const _milestoneKey = 'repair_milestones';
 const _triggerKey = 'repair_triggers';
+const _cycleKey = 'repair_cycle_map';
+const _styleKey = 'repair_style_hist';
 
 class RepairPage extends StatefulWidget {
   const RepairPage({super.key});
@@ -29,6 +31,8 @@ class _RepairPageState extends State<RepairPage> {
   final _rng = Random();
   String _group = 'All';
   int _idea = 0;
+  int _me = 5;
+  int _them = 5;
 
   static const _tabs = [
     'Course',
@@ -280,6 +284,103 @@ class _RepairPageState extends State<RepairPage> {
 
   // ---------- Steps ----------
 
+  Widget _matterMeter() {
+    final scheme = Theme.of(context).colorScheme;
+    String verdict;
+    if (_me >= 7 && _them >= 7) {
+      verdict = 'You both care a lot. This is a real issue: slow down and use the 8 steps below.';
+    } else if (_me == _them) {
+      verdict = 'Tied. Take turns: whoever gave way last time gets this one.';
+    } else if (_me > _them) {
+      verdict = 'It matters more to you, so you get this one. Say thanks, and no score-keeping.';
+    } else {
+      verdict = 'It matters more to them, so they get this one. Let it go gracefully.';
+    }
+    Widget slider(String label, int v, ValueChanged<int> on) => Row(children: [
+          SizedBox(width: 56, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w600))),
+          Expanded(
+            child: Slider(
+              value: v.toDouble(),
+              min: 1,
+              max: 10,
+              divisions: 9,
+              label: '$v',
+              onChanged: (x) => on(x.round()),
+            ),
+          ),
+          SizedBox(
+              width: 28,
+              child: Text('$v',
+                  textAlign: TextAlign.right,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700))),
+        ]);
+    return _card([
+      const Text('Matter meter',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      Text('For small, everyday disagreements. Each of you says how much it matters, 1 to 10.',
+          style: TextStyle(color: scheme.onSurfaceVariant)),
+      const SizedBox(height: 8),
+      slider('Me', _me, (v) => setState(() => _me = v)),
+      slider('Them', _them, (v) => setState(() => _them = v)),
+      Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(verdict,
+            style: TextStyle(color: scheme.onPrimaryContainer, fontWeight: FontWeight.w600)),
+      ),
+      const SizedBox(height: 6),
+      Text('Not for values, safety or big life decisions.',
+          style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+    ]);
+  }
+
+  Widget _cycleCard() {
+    final scheme = Theme.of(context).colorScheme;
+    List<String> answers = [];
+    try {
+      final raw = _p?.getString(_cycleKey);
+      if (raw != null) answers = List<String>.from(jsonDecode(raw) as List);
+    } catch (_) {}
+    final filled = answers.where((a) => a.trim().isNotEmpty).length;
+    final name = answers.length > 4 ? answers[4].trim() : '';
+    return _card([
+      Row(children: [
+        Icon(Icons.loop, color: scheme.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(name.isEmpty ? 'Our conflict cycle' : 'Our loop: $name',
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      Text(
+          filled == 0
+              ? 'Map the loop you two fall into: what each of you does, what each of you fears, and how you will each break it.'
+              : '$filled of ${cycleMapPrompts.length} answered.',
+          style: TextStyle(color: scheme.onSurfaceVariant)),
+      if (answers.length > 6 && (answers[5].trim().isNotEmpty || answers[6].trim().isNotEmpty)) ...[
+        const SizedBox(height: 8),
+        if (answers[5].trim().isNotEmpty) Text('I will: ${answers[5].trim()}'),
+        if (answers[6].trim().isNotEmpty) Text('I’ll ask them to: ${answers[6].trim()}'),
+      ],
+      const SizedBox(height: 8),
+      FilledButton.tonalIcon(
+        onPressed: () async {
+          await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => _CycleMapPage(prefs: _p!)));
+          setState(() {});
+        },
+        icon: Icon(filled == 0 ? Icons.edit_note : Icons.edit),
+        label: Text(filled == 0 ? 'Map our cycle' : 'Open and edit'),
+      ),
+    ]);
+  }
+
   Widget _stepsTab() {
     final scheme = Theme.of(context).colorScheme;
     final phrases = scripts.firstWhere((s) => s.title == 'Repair phrases').lines;
@@ -290,27 +391,21 @@ class _RepairPageState extends State<RepairPage> {
       ['Shutting down', 'going silent, walling off', 'A named break, then coming back'],
     ];
     return _page([
-      _para(
-          'A step-by-step way through a disagreement without damaging the relationship.'),
+      _para('Tools for before, during and after a disagreement.'),
+      _heading('Before you talk'),
+      _planCard(connectFirstPlan),
+      _matterMeter(),
+      _heading('Understand your pattern'),
+      _cycleCard(),
+      _heading('During a disagreement'),
       _planCard(conflictPlan),
-      _heading('Four habits that hurt, and what to do instead'),
-      for (final h in habits)
-        _card([
-          Text(h[0], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-          Text(h[1], style: TextStyle(color: scheme.onSurfaceVariant)),
-          const SizedBox(height: 6),
-          Row(children: [
-            Icon(Icons.arrow_forward, size: 18, color: scheme.primary),
-            const SizedBox(width: 6),
-            Expanded(
-                child: Text(h[2], style: const TextStyle(fontWeight: FontWeight.w600))),
-          ]),
-        ]),
-      _heading('Repair phrases'),
       _card([
+        const Text('Repair phrases',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        const SizedBox(height: 4),
         for (final p in phrases)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             child: Row(children: [
               Expanded(child: Text('“$p”', style: const TextStyle(fontSize: 15))),
               IconButton(
@@ -321,6 +416,28 @@ class _RepairPageState extends State<RepairPage> {
         Text('If your partner offers one, take it, even if it is clumsy.',
             style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
       ]),
+      Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: const Text('Four habits that hurt, and what to do instead',
+              style: TextStyle(fontWeight: FontWeight.w700)),
+          children: [
+            for (final h in habits)
+              _card([
+                Text(h[0], style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(h[1], style: TextStyle(color: scheme.onSurfaceVariant)),
+                const SizedBox(height: 6),
+                Row(children: [
+                  Icon(Icons.arrow_forward, size: 18, color: scheme.primary),
+                  const SizedBox(width: 6),
+                  Expanded(
+                      child: Text(h[2], style: const TextStyle(fontWeight: FontWeight.w600))),
+                ]),
+              ]),
+          ],
+        ),
+      ),
     ]);
   }
 
@@ -388,11 +505,56 @@ class _RepairPageState extends State<RepairPage> {
 
   // ---------- Check-in ----------
 
+  Widget _styleCard() {
+    final scheme = Theme.of(context).colorScheme;
+    final hist = _p?.getStringList(_styleKey) ?? [];
+    final last = hist.isEmpty ? null : _parseStyle(hist.last);
+    final top = last == null ? null : _topStyle(last);
+    final mover = last == null ? null : (last['p']! >= last['w']! ? 'p' : 'w');
+    final earlier = hist.reversed.skip(1).take(3).map((h) {
+      final d = DateTime.tryParse(h.split('|')[0]);
+      final date = d == null ? '' : '${d.month}/${d.day} ';
+      return '$date${conflictStyleNames[_topStyle(_parseStyle(h))]}';
+    }).join(', ');
+    return _card([
+      Row(children: [
+        Icon(Icons.diversity_3, color: scheme.primary),
+        const SizedBox(width: 8),
+        const Expanded(
+          child: Text('Conflict style',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+        ),
+      ]),
+      const SizedBox(height: 4),
+      const Text(
+          'Ten statements that show how you tend to handle disagreement: let it go, talk it out or heated, and whether you push or pull away.'),
+      if (last != null) ...[
+        const SizedBox(height: 8),
+        Text('Latest: ${conflictStyleNames[top]} · ${conflictStyleNames[mover]}',
+            style: TextStyle(fontWeight: FontWeight.w700, color: scheme.primary)),
+        if (hist.length > 1)
+          Text('${hist.length} results saved. Earlier: $earlier',
+              style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+      ],
+      const SizedBox(height: 8),
+      FilledButton.tonalIcon(
+        onPressed: () async {
+          await Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => _ConflictStylePage(prefs: _p!)));
+          setState(() {});
+        },
+        icon: Icon(last == null ? Icons.play_arrow : Icons.refresh),
+        label: Text(last == null ? 'Take the style check' : 'Retake the style check'),
+      ),
+    ]);
+  }
+
   List<Widget> _checkinExtras() {
     final scheme = Theme.of(context).colorScheme;
     final done = _set(_milestoneKey);
     final maps = _p?.getStringList(_triggerKey) ?? [];
     return [
+      _styleCard(),
       _heading('Milestones  ·  ${done.length} of ${milestones.length}'),
       _card([
         for (var i = 0; i < milestones.length; i++)
@@ -603,6 +765,240 @@ class _TriggerMapPageState extends State<_TriggerMapPage> {
                 onPressed: _save,
                 child: const Text('Save trigger map'),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+
+String _topStyle(Map<String, double> m) {
+  var best = 'a';
+  for (final k in ['v', 'h']) {
+    if (m[k]! > m[best]!) best = k;
+  }
+  return best;
+}
+
+Map<String, double> _parseStyle(String raw) {
+  final out = {'a': 0.0, 'v': 0.0, 'h': 0.0, 'p': 0.0, 'w': 0.0};
+  final parts = raw.split('|');
+  if (parts.length < 2) return out;
+  final vals = parts[1].split(',');
+  const keys = ['a', 'v', 'h', 'p', 'w'];
+  for (var i = 0; i < keys.length && i < vals.length; i++) {
+    out[keys[i]] = double.tryParse(vals[i]) ?? 0;
+  }
+  return out;
+}
+
+// ---------- Cycle map ----------
+
+class _CycleMapPage extends StatefulWidget {
+  final SharedPreferences prefs;
+  const _CycleMapPage({required this.prefs});
+  @override
+  State<_CycleMapPage> createState() => _CycleMapPageState();
+}
+
+class _CycleMapPageState extends State<_CycleMapPage> {
+  late final List<TextEditingController> _c;
+
+  @override
+  void initState() {
+    super.initState();
+    List<String> saved = [];
+    try {
+      final raw = widget.prefs.getString(_cycleKey);
+      if (raw != null) saved = List<String>.from(jsonDecode(raw) as List);
+    } catch (_) {}
+    _c = [
+      for (var i = 0; i < cycleMapPrompts.length; i++)
+        TextEditingController(text: i < saved.length ? saved[i] : '')
+    ];
+  }
+
+  @override
+  void dispose() {
+    for (final c in _c) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _save() {
+    widget.prefs.setString(_cycleKey, jsonEncode([for (final c in _c) c.text.trim()]));
+    Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Our conflict cycle'),
+        actions: [TextButton(onPressed: _save, child: const Text('Save'))],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+            children: [
+              const Text(
+                  'Most couples fall into the same loop: one pushes, the other pulls away, and each makes the other worse. Map yours, ideally together. The loop is the problem, not either of you.',
+                  style: TextStyle(fontSize: 16, height: 1.45)),
+              const SizedBox(height: 12),
+              for (var i = 0; i < cycleMapPrompts.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: TextField(
+                    controller: _c[i],
+                    minLines: 1,
+                    maxLines: 4,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                        labelText: cycleMapPrompts[i][0],
+                        hintText: cycleMapPrompts[i][1],
+                        border: const OutlineInputBorder()),
+                  ),
+                ),
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                onPressed: _save,
+                child: const Text('Save cycle map'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ---------- Conflict style check ----------
+
+class _ConflictStylePage extends StatefulWidget {
+  final SharedPreferences prefs;
+  const _ConflictStylePage({required this.prefs});
+  @override
+  State<_ConflictStylePage> createState() => _ConflictStylePageState();
+}
+
+class _ConflictStylePageState extends State<_ConflictStylePage> {
+  final _v = List<int?>.filled(conflictStyleItems.length, null);
+  Map<String, double>? _result;
+
+  void _save() {
+    final sums = {'a': 0.0, 'v': 0.0, 'h': 0.0, 'p': 0.0, 'w': 0.0};
+    final counts = {'a': 0, 'v': 0, 'h': 0, 'p': 0, 'w': 0};
+    for (var i = 0; i < conflictStyleItems.length; i++) {
+      final k = conflictStyleItems[i][1];
+      sums[k] = sums[k]! + (_v[i] ?? 0);
+      counts[k] = counts[k]! + 1;
+    }
+    final avg = {for (final k in sums.keys) k: counts[k] == 0 ? 0.0 : sums[k]! / counts[k]!};
+    const keys = ['a', 'v', 'h', 'p', 'w'];
+    final hist = widget.prefs.getStringList(_styleKey) ?? [];
+    hist.add('${DateTime.now().toIso8601String()}|${keys.map((k) => avg[k]!.toStringAsFixed(1)).join(',')}');
+    widget.prefs.setStringList(_styleKey, hist);
+    setState(() => _result = avg);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final complete = _v.every((x) => x != null);
+    final r = _result;
+    String? top, mover;
+    if (r != null) {
+      top = _topStyle(r);
+      mover = r['p']! >= r['w']! ? 'p' : 'w';
+    }
+    return Scaffold(
+      appBar: AppBar(title: const Text('Conflict style')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
+            children: [
+              const Text(
+                  '1 = not like me, 5 = very like me. There is no best style; the goal is to know yours and the other person’s.',
+                  style: TextStyle(fontSize: 16, height: 1.45)),
+              for (var i = 0; i < conflictStyleItems.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(conflictStyleItems[i][0],
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 6),
+                      Wrap(spacing: 8, children: [
+                        for (var v = 1; v <= 5; v++)
+                          ChoiceChip(
+                            label: Text('$v'),
+                            selected: _v[i] == v,
+                            onSelected: r != null ? null : (_) => setState(() => _v[i] = v),
+                          ),
+                      ]),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 24),
+              if (r == null)
+                FilledButton(
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  onPressed: complete ? _save : null,
+                  child: Text(complete ? 'See my style' : 'Answer all ${conflictStyleItems.length} to finish'),
+                )
+              else
+                Card(
+                  elevation: 0,
+                  color: scheme.primaryContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${conflictStyleNames[top]} · ${conflictStyleNames[mover]}',
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                                fontWeight: FontWeight.w700, color: scheme.onPrimaryContainer)),
+                        const SizedBox(height: 8),
+                        Text(conflictStyleNotes[top]!,
+                            style: TextStyle(color: scheme.onPrimaryContainer, height: 1.4)),
+                        const SizedBox(height: 8),
+                        Text(conflictStyleNotes[mover]!,
+                            style: TextStyle(color: scheme.onPrimaryContainer, height: 1.4)),
+                        const SizedBox(height: 12),
+                        for (final k in ['a', 'v', 'h', 'p', 'w'])
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 3),
+                            child: Row(children: [
+                              SizedBox(
+                                  width: 100,
+                                  child: Text(conflictStyleNames[k]!,
+                                      style: TextStyle(color: scheme.onPrimaryContainer))),
+                              Expanded(
+                                child: LinearProgressIndicator(
+                                    value: (r[k]! - 1) / 4,
+                                    borderRadius: BorderRadius.circular(4)),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(r[k]!.toStringAsFixed(1),
+                                  style: TextStyle(color: scheme.onPrimaryContainer)),
+                            ]),
+                          ),
+                        const SizedBox(height: 8),
+                        Text('Ask the other person to take it too, then compare.',
+                            style: TextStyle(
+                                fontSize: 13, color: scheme.onPrimaryContainer)),
+                      ],
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

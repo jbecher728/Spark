@@ -900,4 +900,14 @@ const quizSets = [
     QuizQ("What makes someone interesting fast?", "Curiosity and something they care about", ["A dramatic life story", "Expensive hobbies", "Talking mostly about themselves"], "Interesting people are interested people."),
     QuizQ("Your life feels flat. What does it tell you?", "Add one new thing to learn or build", ["You are boring for good", "Hide it in conversation", "Pretend to be busy"], "It is useful information, not a verdict."),
   ]),
+  QuizSet("rp_connect", "Conflict to connection", -1, [
+    QuizQ("In the chase-and-retreat cycle, what does the pursuer usually fear?", "Being ignored or not mattering", ["Being bored", "Winning the argument", "Nothing at all"], "They push for a response."),
+    QuizQ("What does the withdrawer usually fear?", "Failing or being attacked", ["Being too close", "Having fun", "Being right"], "They shut down to stop things getting worse."),
+    QuizQ("What helps break the cycle?", "Naming it together as a shared problem", ["Pushing harder until they respond", "Leaving without a word", "Proving who started it"], "The cycle is the enemy, not your partner."),
+    QuizQ("Under many arguments is the question…", "\"Are you there for me?\"", ["\"Who is smarter?\"", "\"Who pays more?\"", "\"Who is right about the facts?\""], "Answer the bond question first."),
+    QuizQ("What should you do before solving a problem?", "Reconnect first", ["List their mistakes", "Bring up past fights", "Decide alone"], "Fixing while far apart becomes a contest."),
+    QuizQ("A talk starts with blame. What is the best move?", "Call a restart and begin again more softly", ["Push through and win", "Match their tone", "Walk out without a word"], "A second soft start beats an hour of arguing."),
+    QuizQ("Couples who believe arguing should never happen tend to…", "Bottle things up and blow up later", ["Be the happiest couples", "Never feel resentment", "Communicate best"], "Disagreeing well is the goal."),
+    QuizQ("You rate a choice 8 and they rate it 3. What usually happens?", "The person who rated it 8 gets their way this time", ["You argue until one gives up", "Flip a coin", "The 3 wins to be fair"], "Take turns on ties, and keep it to small choices."),
+  ]),
 ];

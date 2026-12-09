@@ -107,6 +107,9 @@ const repairModules = [
   Module("rp_reconnect", "Reconnecting",
       "Rituals, appreciation and shared time that bring closeness back, including at a distance.",
       ["rp_reconnect"], "rp_reconnect"),
+  Module("rp_connect", "Conflict to connection",
+      "Break the chase-and-retreat cycle, connect before you solve, start soft, and settle small things fast.",
+      ["rp_connect"], "rp_connect"),
 ];
 
 const speakModules = [
@@ -877,4 +880,25 @@ const lessons = [
       "Interesting people are usually interested people. Curiosity, a couple of things you are building or learning, and good questions make you interesting fast.",
       "You do not need a dramatic life story. You need something you care about, like a project, a skill or a goal, and the ability to talk about it with some energy. Even more important is making the other person feel interesting: ask, follow up and remember details. If your life feels flat, that is useful information. Add one new thing to learn or build this month, and you will have something real to share.",
       "Start one small project or skill this week that you would enjoy talking about."),
+  // ---------- Repair: conflict to connection ----------
+  Lesson("rp_connect", "The chase-and-retreat cycle",
+      "In many couples, one person pushes harder when things get tense while the other goes quiet or leaves. Each reaction makes the other worse, and the cycle becomes the enemy, not your partner.",
+      "The pursuer usually fears being ignored or not mattering, so they push for a response. The withdrawer usually fears failing or being attacked, so they shut down to keep things from getting worse. Each person’s move triggers the other’s fear: the more one pushes, the more the other retreats, and the more they retreat, the harder the first pushes. Naming the cycle together (\"we’re doing the loop again\") turns it into a shared problem. Pursuers can slow down and soften; withdrawers can stay or promise a specific time to come back.",
+      "Fill in the cycle map on the Steps tab, ideally with the other person."),
+  Lesson("rp_connect", "The fight is about the bond",
+      "Under most arguments about dishes, money or texts is a deeper question: \"Are you there for me?\" or \"Do I matter to you?\" Answer that question first, and the topic gets easier.",
+      "When people feel disconnected, small issues turn into big fights because the real worry is not being heard. Before solving anything, reconnect: a hug, sitting side by side, saying \"I’m on your side and I want to sort this out.\" Then tackle the practical issue. Trying to fix a problem while you feel far apart usually turns into a contest.",
+      "Before your next hard talk, do the \"Connect first\" steps on the Steps tab."),
+  Lesson("rp_connect", "The first three minutes",
+      "How a conflict starts usually predicts how it ends. A harsh start almost always leads to a bad finish; a soft one gives you a real chance.",
+      "If the first few minutes open with blame, sarcasm or \"you always\", the conversation rarely recovers, no matter how much you say later. If it starts badly, do not push through. Restart: \"That came out harsher than I meant. Can I start over?\" A second, softer start is almost always better than an hour of arguing about the first one.",
+      "Agree with the other person that either of you can call a \"restart\" at any time."),
+  Lesson("rp_connect", "Some conflict is healthy",
+      "Disagreeing is normal and often useful. Couples who believe arguing should never happen tend to bottle things up, which leads to bigger blow-ups later.",
+      "Conflict is how two different people learn what matters to each other. Avoiding every disagreement does not make it go away; resentment grows quietly instead. The goal is not to stop disagreeing but to disagree well: calmly, about one thing, with respect and repair. Different couples have different conflict styles, from talking everything out to letting some things go. What matters most is that both people feel heard and that good moments far outnumber the bad.",
+      "Take the Conflict style check on the Test tab and compare your answers with the other person’s."),
+  Lesson("rp_connect", "How much does it matter?",
+      "For everyday disagreements, each person rates how much it matters to them from 1 to 10. Whoever cares more usually gets their way, and you take turns on ties.",
+      "Many arguments are about things one person barely cares about. Rating importance out loud ends those quickly and fairly. If one says 8 and the other says 3, the 8 wins this time, with no score-keeping. If both say high numbers, it is a real issue: slow down and use the 8 steps. This works for small choices, not for values, safety or big decisions.",
+      "Try the matter meter on the Steps tab the next time you disagree about something small."),
 ];

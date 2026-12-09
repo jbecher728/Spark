@@ -81,6 +81,7 @@ const scripts = [
     'Can we start over? I want to understand you.',
     'We’re on the same team here.',
     'I love you. I just want us to sort this out.',
+    'That came out harsher than I meant. Can I start over?',
   ], 'When your partner offers one of these, accept it, even if it’s clumsy.'),
 
   // After
@@ -199,6 +200,18 @@ const reconnectPlans = [
       'Share one photo a day of something ordinary in your life',
       'Have one honest talk about what is hard about being apart',
       'Set or confirm the date of your next visit',
+    ]),
+  ]),
+  ResetPlan('rp_c2c', 'Conflict to connection: 7 days',
+      'A week of small steps that turn fighting into teamwork. Tick each day once you have done it.', [
+    PlanSection('Day by day', [
+      'Day 1: Each take the Conflict style check and share your results',
+      'Day 2: Fill in the cycle map together and give your loop a name',
+      'Day 3: Agree on a break signal and a "restart" phrase',
+      'Day 4: Use the matter meter on one small disagreement',
+      'Day 5: Before one real talk, do the Connect first steps',
+      'Day 6: Tell each other one thing you appreciated about how the other handled a disagreement',
+      'Day 7: Run a weekly check-in and talk about what changed this week',
     ]),
   ]),
 ];
@@ -329,3 +342,58 @@ const triggerPrompts = [
   'What did I do next?',
   'What do I need, and what would I like to do next time?',
 ];
+
+// ---------- Conflict to connection tools ----------
+
+const connectFirstPlan = ResetPlan('rp_connect_first', 'Connect first',
+    'Three minutes before any hard talk. Reach for each other before reaching for a solution.', [
+  PlanSection('Before you talk', [
+    'Sit side by side or face each other, phones away',
+    'A hug or a hand on the shoulder, if it is welcome',
+    'Say: "I’m on your side, and I want us to sort this out together"',
+    'Each say one thing you appreciate about the other',
+    'Agree on the one topic, then start soft',
+  ]),
+]);
+
+/// Cycle map: [label, hint]
+const cycleMapPrompts = [
+  ['When things get tense, I tend to…', 'Push for an answer, raise my voice, go quiet, leave, joke it away…'],
+  ['When I do that, they tend to…', 'Shut down, push back harder, get defensive, cry…'],
+  ['Underneath, I’m afraid that…', 'I don’t matter, I’ll be blamed, I’m failing, they’ll leave…'],
+  ['Underneath, they might be afraid that…', 'Your best guess, or ask them'],
+  ['Our loop’s name (so we can call it out):', 'For example "the chase", "the storm and the shell"'],
+  ['To break it, I will…', 'Slow down and soften, or stay and say when I’ll come back'],
+  ['To break it, I’ll ask them to…', 'One small, specific request'],
+];
+
+/// Conflict style check: statement, style key. Agree 1–5.
+/// a = avoid, v = talk it out, h = heated, p = pursue, w = withdraw
+const conflictStyleItems = [
+  ['I would rather let small things go than bring them up.', 'a'],
+  ['I often agree just to end a disagreement.', 'a'],
+  ['I like to talk a problem through calmly until we both understand.', 'v'],
+  ['I try to see the other side before giving mine.', 'v'],
+  ['I get passionate and loud when I disagree, then get over it fast.', 'h'],
+  ['A good argument can clear the air for me.', 'h'],
+  ['When they go quiet, I push harder for a response.', 'p'],
+  ['I need to resolve things right away, or I can’t relax.', 'p'],
+  ['When things get heated, I shut down or leave the room.', 'w'],
+  ['I need time alone before I can talk about a conflict.', 'w'],
+];
+
+const conflictStyleNames = {
+  'a': 'Let-it-go',
+  'v': 'Talk-it-out',
+  'h': 'Heated',
+  'p': 'Pursuer',
+  'w': 'Withdrawer',
+};
+
+const conflictStyleNotes = {
+  'a': 'You keep the peace, which helps, but unspoken issues can build into resentment. Practice raising one small thing early, kindly.',
+  'v': 'You aim for understanding, which is a strength. Watch that talking it through does not turn into talking it to death; some things just need a decision.',
+  'h': 'You bring energy and honesty and recover fast. Make sure heat never turns into insults or contempt, and repair quickly afterwards.',
+  'p': 'You move toward problems, which shows you care. When you push, the other person may retreat further. Slow down, soften, and give them time to come back.',
+  'w': 'You protect the peace by stepping back, which is fine for calming down. Always say when you will come back, then do, so it does not feel like abandonment.',
+};

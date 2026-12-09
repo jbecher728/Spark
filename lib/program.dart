@@ -11,6 +11,7 @@ import 'course.dart';
 import 'course_content.dart';
 import 'program_content.dart';
 import 'quiz.dart';
+import 'assessments.dart';
 import 'progress.dart';
 import 'quiz_content.dart';
 import 'scroll_tabs.dart';
@@ -383,6 +384,76 @@ class _ProgramPageState extends State<ProgramPage> {
 
   // ---------- tabs ----------
 
+  /// "Where are you now?" card at the top of the Start tab.
+  Widget _startHere() {
+    final scheme = Theme.of(context).colorScheme;
+    final checks = assessmentsFor('People');
+    final results = {for (final a in checks) a.id: checkHistory(_p, a.histKey)};
+    final anyTaken = results.values.any((h) => h.isNotEmpty);
+    return Card(
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: 8),
+      color: anyTaken ? scheme.surfaceContainerLow : scheme.tertiaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              Icon(anyTaken ? Icons.insights : Icons.flag_circle_outlined,
+                  color: anyTaken ? scheme.primary : scheme.onTertiaryContainer),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(anyTaken ? 'Where you are now' : 'Start here: where are you now?',
+                    style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                        color: anyTaken ? null : scheme.onTertiaryContainer)),
+              ),
+            ]),
+            const SizedBox(height: 4),
+            Text(
+                anyTaken
+                    ? 'Retake these every few weeks to see what is changing.'
+                    : 'Two quick self-checks, about two minutes each. They give you a baseline to compare against as you work through the program.',
+                style: TextStyle(color: anyTaken ? scheme.onSurfaceVariant : scheme.onTertiaryContainer)),
+            const SizedBox(height: 10),
+            for (final a in checks)
+              Builder(builder: (_) {
+                final h = results[a.id]!;
+                final label = h.isEmpty
+                    ? 'Take: ${a.title}'
+                    : '${a.title} · ${(h.last.pct * 100).round()}%${h.length > 1 ? ' (${((h.last.pct - h.first.pct) * 100).round() >= 0 ? '+' : ''}${((h.last.pct - h.first.pct) * 100).round()})' : ''}';
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: h.isEmpty
+                        ? FilledButton.icon(
+                            onPressed: () async {
+                              await openAssessment(context, _p!, a);
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.play_arrow),
+                            label: Text(label),
+                          )
+                        : FilledButton.tonalIcon(
+                            onPressed: () async {
+                              await openAssessment(context, _p!, a);
+                              setState(() {});
+                            },
+                            icon: const Icon(Icons.refresh),
+                            label: Text(label),
+                          ),
+                  ),
+                );
+              }),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _start(BuildContext tabCtx) {
     final steps = _allSteps;
     final done = _set('prog_road');
@@ -390,6 +461,7 @@ class _ProgramPageState extends State<ProgramPage> {
     final next = steps.where((s) => !done.contains(s.$1)).firstOrNull;
     final scheme = Theme.of(context).colorScheme;
     return _page([
+      _startHere(),
       _card([
         Row(
           children: [
